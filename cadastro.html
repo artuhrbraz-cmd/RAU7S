@@ -44,8 +44,8 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL="https://nabvdjbltdqxouhxgiri.supabase.co";
-const SUPABASE_KEY="sb_publishable_mo-snJgWT3VJTDBCkWCrPA_nZwsLt5Y";
+const SUPABASE_URL="https://xlazpgwsxilrjtvohyij.supabase.co";
+const SUPABASE_KEY="sb_publishable_i5dism7cXa4dAj2G0vEhwQ_IhK8nnK3";
 const params=new URLSearchParams(location.search);
 const product=params.get('produto');
 if(product)document.getElementById('product-name').textContent=product;
@@ -53,50 +53,17 @@ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 function showStatus(text){$('copy-status').textContent=text}
 async function loadPayment(){
- try{
-  const {data,error}=await client.from('rau7s_payment_settings').select('price_cents,pix_code,whatsapp,support_email').eq('id',1).single();
-  if(error||!data)throw error||new Error('Configurações indisponíveis');
-  $('price').textContent=(data.price_cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-  $('payment-loading').classList.add('hidden');
-  window.rau7sPixReady=Boolean(data.pix_code);
-  if(data.pix_code){
-   $('pix-code').textContent=data.pix_code;
-   $('payment-details').classList.remove('hidden');
-   $('copy-pix').addEventListener('click',async()=>{
-    try{await navigator.clipboard.writeText(data.pix_code);showStatus('Código Pix copiado. Confira o destinatário e o valor antes de pagar.')}
-    catch(e){showStatus('Não foi possível copiar automaticamente. Selecione e copie o código Pix acima.')}
-   });
-  }else{
-   $('payment-loading').textContent='O Pix ainda não foi cadastrado pela administração. Volte mais tarde.';
-  }
-  window.rau7sWhatsappDigits=(data.whatsapp||'').replace(/\D/g,'');
-  if(data.support_email){$('email-link').href='mailto:'+data.support_email+'?subject='+encodeURIComponent('Informações sobre material RAU7S');$('email-link').classList.remove('hidden')}
- }catch(e){
-  $('payment-loading').textContent='Não foi possível carregar as configurações agora. Tente novamente mais tarde.';
- }
+ $('payment-loading').textContent='Checkout em configuração. Ainda não envie pagamento: a loja está preparando o registro seguro dos pedidos.';
+ $('register-order').disabled=true;
+ $('register-order').textContent='CHECKOUT EM CONFIGURAÇÃO';
+ $('order-status').textContent='A compra ainda não está liberada. Nenhum Pix deve ser enviado até a ativação do checkout.';
+ $('order-status').classList.remove('hidden');
+ $('payment-details').classList.add('hidden');
 }
-$('order-form').addEventListener('submit',async event=>{
+$('order-form').addEventListener('submit',event=>{
  event.preventDefault();
- const button=$('register-order');const status=$('order-status');
- const customerName=$('customer-name').value.trim();const customerEmail=$('customer-email').value.trim();
- if(!window.rau7sPixReady){status.textContent='O Pix ainda não foi configurado. O pedido não pode ser registrado agora.';status.className='status';return}
- if(!customerName||!customerEmail){status.textContent='Preencha seu nome e e-mail.';status.className='status';return}
- if((product||'Guia completo RAU7S').length>120){status.textContent='Nome do material inválido. Volte à loja e escolha novamente.';status.className='status';return}
- button.disabled=true;button.textContent='REGISTRANDO...';
- try{
-  const {error}=await client.from('rau7s_orders').insert({customer_name:customerName,customer_email:customerEmail,product_name:product||'Guia completo RAU7S',amount_cents:2000,status:'pending'});
-  if(error)throw error;
-  status.textContent='Pedido registrado. Agora faça o Pix e envie o comprovante pelo WhatsApp. A entrega só acontece após a confirmação do recebimento.';
-  status.classList.remove('hidden');
-  if(window.rau7sWhatsappDigits){
-   $('whatsapp-link').href='https://wa.me/'+window.rau7sWhatsappDigits+'?text='+encodeURIComponent('Olá! Registrei o pedido do material '+(product||'Guia completo RAU7S')+' no valor de R$ 20,00. Meu e-mail é '+customerEmail+'. Vou enviar o comprovante para conferência. Aguardo a confirmação.');
-   $('whatsapp-link').classList.remove('hidden');
-  }
-  button.textContent='PEDIDO REGISTRADO';
- }catch(error){
-  status.textContent='Não foi possível registrar o pedido. Confira sua conexão e tente novamente.';
-  status.classList.remove('hidden');button.disabled=false;button.textContent='TENTAR NOVAMENTE';
- }
+ $('order-status').textContent='Checkout ainda em configuração. Não faça transferência Pix por esta página.';
+ $('order-status').classList.remove('hidden');
 });
 loadPayment();
 </script>
