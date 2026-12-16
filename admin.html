@@ -220,21 +220,22 @@ button:focus-visible,.btn:focus-visible,.mini-btn:focus-visible,.action-link:foc
   toggle.setAttribute('aria-label',enabled?'Desativar sons dos botões':'Ativar sons dos botões');
   label.textContent=enabled?'SONS: ON':'SONS: OFF';
  };
- const tick=()=>{
+ const playTick=async()=>{
   if(!enabled)return;
   try{
-   const AudioCtx=window.AudioContext||window.webkitAudioContext;
-   if(!AudioCtx)return;
-   if(!ctx)ctx=new AudioCtx();
-   if(ctx.state==='suspended')ctx.resume();
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(!AC)return;
+   if(!ctx)ctx=new AC();
+   if(ctx.state==='suspended')await ctx.resume();
    const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
-   osc.type='sine';osc.frequency.setValueAtTime(720,now);
-   osc.frequency.exponentialRampToValueAtTime(520,now+.055);
+   osc.type='sine';
+   osc.frequency.setValueAtTime(580,now);
+   osc.frequency.exponentialRampToValueAtTime(460,now+.045);
    gain.gain.setValueAtTime(.0001,now);
-   gain.gain.exponentialRampToValueAtTime(.022,now+.008);
-   gain.gain.exponentialRampToValueAtTime(.0001,now+.075);
+   gain.gain.exponentialRampToValueAtTime(.035,now+.006);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+.058);
    osc.connect(gain);gain.connect(ctx.destination);
-   osc.start(now);osc.stop(now+.08);
+   osc.start(now);osc.stop(now+.06);
   }catch(e){}
  };
  toggle.addEventListener('click',()=>{
@@ -242,9 +243,12 @@ button:focus-visible,.btn:focus-visible,.mini-btn:focus-visible,.action-link:foc
   try{localStorage.setItem('rau7s_ui_sounds',enabled?'on':'off')}catch(e){}
   paint();
  });
- document.addEventListener('click',event=>{
-  if(event.target.closest('#rau7s-sound-control,#rau7s-audio-control'))return;
-  if(event.target.closest('button,.btn,.mini-btn,.action-link,a[role="button"]'))tick();
+ document.addEventListener('pointerdown',event=>{
+  const target=event.target;
+  if(!(target instanceof Element))return;
+  if(target.closest('#rau7s-sound-control,#rau7s-audio-control'))return;
+  const control=target.closest('button:not(:disabled),.btn,.mini-btn,.action-link,a[role="button"]');
+  if(control && !control.hasAttribute('disabled'))playTick();
  },true);
  paint();
 })();
