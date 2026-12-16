@@ -36,8 +36,8 @@ a{display:block;margin-top:18px;text-align:center;color:#c7d0dc;font-size:13px}
 <input id="email" type="email" value="artuhrbraz@gmail.com" readonly>
 <label for="password">Senha da conta</label>
 <input id="password" type="password" autocomplete="current-password" placeholder="Digite a senha da conta autorizada" required>
-<button id="setup">CONFIGURAR ADMINISTRADOR</button>
-<div id="status" class="status" role="status" aria-live="polite"></div>
+<button id="setup" type="button" onclick="startAdminSetup()">CONFIGURAR ADMINISTRADOR</button>
+<div id="status" class="status show" role="status" aria-live="polite">Carregando os recursos da página...</div>
 <div class="note">A senha é enviada diretamente ao Supabase Auth para autenticação. Ela não é gravada nesta página nem enviada ao repositório. Peça a um responsável adulto para acompanhar esta etapa e inserir a senha diretamente aqui.</div>
 </section>
 <a href="admin.html">Voltar ao painel de administração</a>
@@ -85,7 +85,7 @@ async function getClient() {
   throw lastError || new Error('Biblioteca de conexão indisponível.');
 }
 
-button.addEventListener('click', async () => {
+async function startAdminSetup() {
   const passwordInput = document.getElementById('password');
   const password = passwordInput.value;
   if (!password) {
@@ -122,7 +122,9 @@ button.addEventListener('click', async () => {
     button.disabled = false;
     button.textContent = 'CONFIGURAR ADMINISTRADOR';
   }
-});
+}
+window.addEventListener('error', event => showStatus('Erro no JavaScript: ' + (event.message || 'falha inesperada'), 'error'));
+showStatus('Página carregada. O botão está pronto para iniciar a conexão.', '');
 </script>
 </body>
 </html>
