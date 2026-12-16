@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08090d">
 <title>Painel administrativo | RAU7S</title>
+<meta name="rau7s-admin-build" content="2026-12-16-diagnostico-1">
 <style>
 :root{--bg:#08090d;--panel:#141a23;--line:#ffffff20;--muted:#aab2bf;--green:#00e968;--cyan:#56d9e6;--red:#ff6878}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#10352a 0,transparent 42%),var(--bg);color:#f7f8fb;font-family:Arial,sans-serif;padding:24px}.wrap{width:min(680px,100%);margin:40px auto}.brand{font-weight:950;letter-spacing:4px;color:var(--green);font-size:15px}.card{margin-top:22px;padding:28px;border:1px solid var(--line);border-radius:13px;background:#111720ed;box-shadow:0 25px 80px #0008}h1{font-size:clamp(28px,6vw,38px);margin:10px 0}p{color:var(--muted);font-size:14px;line-height:1.6}.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-top:28px}label{display:block;font-size:12px;color:#dce2ea;margin:17px 0 7px}input{width:100%;padding:14px;border-radius:6px;border:1px solid #ffffff30;background:#090d13;color:white;font-size:15px}button,.link{display:inline-flex;justify-content:center;align-items:center;width:100%;padding:14px;border:0;border-radius:6px;background:var(--green);color:#031008;font-weight:900;letter-spacing:.4px;margin-top:18px;cursor:pointer;text-decoration:none;font-size:13px}button.secondary,.link.secondary{background:#ffffff12;color:white;border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}.hint,.status{margin-top:15px;padding:13px;border-radius:7px;background:#ffffff09;border:1px solid var(--line);font-size:12px;color:#c1c9d4;line-height:1.6}.status.error{border-color:#ff687855;color:#ffb4bd}.status.ok{border-color:#00e96855;color:#a9ffd0}.hidden{display:none!important}.price{padding:15px;background:#00e9680d;border:1px solid #00e96855;border-radius:8px;margin:18px 0}.price strong{font-size:25px;color:var(--green)}.top{display:flex;justify-content:space-between;gap:12px;align-items:center}.top button{width:auto;margin:0;padding:10px 13px}.small{font-size:11px;color:var(--muted)}@media(max-width:480px){body{padding:16px}.wrap{margin:20px auto}.card{padding:21px}}
@@ -14,13 +15,14 @@
 <main class="wrap">
 <div class="brand">RAU7S <span style="color:#fff">/ ADMIN</span></div>
 
+<section class="card" id="connection-check"><div class="eyebrow">Verificação de segurança</div><h1>Conectando ao sistema</h1><p id="connection-message">Consultando a configuração inicial no Supabase...</p><button id="retry-setup" type="button">TENTAR NOVAMENTE</button></section>
 <section class="card hidden" id="first-setup">
 <div class="eyebrow">Configuração única</div>
 <h1>Criar conta RAU7S</h1>
 <p>Esta é a configuração inicial do administrador. Depois da ativação, a criação de contas será bloqueada permanentemente.</p>
 <label for="setup-email">E-mail exclusivo do RAU7S</label><input id="setup-email" type="email" autocomplete="email" placeholder="seu-email@exemplo.com">
 <label for="setup-password">Nova senha (mínimo 14 caracteres)</label><input id="setup-password" type="password" autocomplete="new-password" minlength="14" placeholder="Crie uma senha forte">
-<label for="setup-password-confirm">Confirme a senha</label><input id="setup-password-confirm" type="password" autocomplete="new-password" minlength="12" placeholder="Digite novamente">
+<label for="setup-password-confirm">Confirme a senha</label><input id="setup-password-confirm" type="password" autocomplete="new-password" minlength="14" placeholder="Digite novamente">
 <label for="setup-token">Código de configuração único</label><input id="setup-token" type="password" autocomplete="off" placeholder="Código configurado pelo responsável">
 <button id="create-admin" type="button">CRIAR CONTA RAU7S</button>
 <div class="status hidden" id="setup-status" role="status"></div>
@@ -74,10 +76,15 @@ let supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const SETUP_FUNCTION='rau7s-admin-setup';
 let setupState={completed:false,pending:false};
 async function checkInitialSetup(){
+ show("connection-check");
+ const info=$("connection-message");
+ info.textContent="Consultando a configuração inicial no Supabase...";
  try{
   const {data,error}=await supabase.functions.invoke(SETUP_FUNCTION,{body:{action:'status'}});
   if(error) throw error;
   setupState=data||{completed:true,pending:false};
+  if(!setupState || typeof setupState.completed!=='boolean' || typeof setupState.pending!=='boolean') throw new Error('Resposta inesperada do servidor.');
+  $('connection-check').classList.add('hidden');
   if(!setupState.completed && !setupState.pending) show('first-setup');
   else show('login');
   if(setupState.pending){
@@ -85,10 +92,10 @@ async function checkInitialSetup(){
    $('login').append(note);
   }
  }catch(e){
-  show('login');
-  const note=document.createElement('div');note.className='status error';note.textContent='Não foi possível verificar o estado da configuração inicial. Atualize a página ou tente novamente.';
-  $('login').append(note);
+  show('connection-check');
+  info.textContent='Falha ao consultar o Supabase: '+(e?.message||'erro de conexão')+'. Confira a internet e tente novamente. O formulário de criação ficará bloqueado até a verificação funcionar.';
  }
+}
 }
 $('create-admin').addEventListener('click',async()=>{
  const email=$('setup-email').value.trim();
@@ -116,7 +123,8 @@ $('create-admin').addEventListener('click',async()=>{
   status.textContent=e?.message||'Não foi possível criar a conta. Verifique o código e tente novamente.';
  }finally{button.disabled=false;button.textContent='CRIAR CONTA RAU7S';}
 });
-function show(id){['login','dashboard','new-password','first-setup'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function show(id){['connection-check','login','dashboard','new-password','first-setup'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+$('retry-setup').addEventListener('click',checkInitialSetup);
 function message(text,kind=''){const el=$('save-status');el.textContent=text;el.className='status '+kind}
 $('forgot-password').addEventListener('click',async()=>{
  const email=$('login-email').value.trim();
