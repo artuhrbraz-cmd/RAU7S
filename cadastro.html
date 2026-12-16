@@ -96,6 +96,7 @@ $('order-form').addEventListener('submit',async event=>{
   const {data,error}=await client.rpc('rau7s_create_order',{
    p_customer_name:name,
    p_customer_email:email,
+   p_customer_phone:phone,
    p_product_name:product||'Guia completo RAU7S'
   });
   if(error)throw error;
