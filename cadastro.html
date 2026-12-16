@@ -47,24 +47,95 @@
 const SUPABASE_URL="https://xlazpgwsxilrjtvohyij.supabase.co";
 const SUPABASE_KEY="sb_publishable_i5dism7cXa4dAj2G0vEhwQ_IhK8nnK3";
 const params=new URLSearchParams(location.search);
-const product=params.get('produto');
-if(product)document.getElementById('product-name').textContent=product;
+const product=(params.get('produto')||'Guia completo RAU7S').trim().slice(0,160);
+$('product-name').textContent=product||'Guia completo RAU7S';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-function showStatus(text){$('copy-status').textContent=text}
-async function loadPayment(){
- $('payment-loading').textContent='Checkout em configuração. Ainda não envie pagamento: a loja está preparando o registro seguro dos pedidos.';
- $('register-order').disabled=true;
- $('register-order').textContent='CHECKOUT EM CONFIGURAÇÃO';
- $('order-status').textContent='A compra ainda não está liberada. Nenhum Pix deve ser enviado até a ativação do checkout.';
+let currentPix='';
+let currentOrder=null;
+function money(cents){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100)}
+function status(message,isError=false){
+ $('order-status').textContent=message;
  $('order-status').classList.remove('hidden');
- $('payment-details').classList.add('hidden');
+ $('order-status').style.color=isError?'#ffb0b0':'#b9f5ce';
 }
-$('order-form').addEventListener('submit',event=>{
+async function loadPayment(){
+ $('payment-loading').textContent='Carregando as opções de pagamento...';
+ $('register-order').disabled=true;
+ try{
+  const {data,error}=await client.from('rau7s_payment_settings').select('price_cents,pix_code,whatsapp,support_email').eq('id',1).single();
+  if(error)throw error;
+  if(!data||!data.pix_code||!data.price_cents||data.price_cents<=0)throw new Error('A loja ainda não terminou de configurar o Pix.');
+  $('price').textContent=money(data.price_cents);
+  window.rau7sPaymentSettings=data;
+  $('payment-loading').textContent='Preencha seus dados e registre o pedido. Depois você verá os dados Pix e poderá enviar o comprovante pelo WhatsApp.';
+  $('register-order').disabled=false;
+  $('register-order').textContent='REGISTRAR PEDIDO E CONTINUAR';
+ }catch(error){
+  $('payment-loading').textContent=error.message||'Não foi possível carregar o pagamento. Tente novamente mais tarde.';
+  status('O checkout está temporariamente indisponível. Nenhum pedido foi registrado.',true);
+  $('register-order').textContent='CHECKOUT INDISPONÍVEL';
+ }
+}
+$('order-form').addEventListener('submit',async event=>{
  event.preventDefault();
- $('order-status').textContent='Checkout ainda em configuração. Não faça transferência Pix por esta página.';
- $('order-status').classList.remove('hidden');
+ if(currentOrder)return;
+ const name=$('customer-name').value.trim();
+ const email=$('customer-email').value.trim();
+ if(!name||!email){status('Preencha seu nome e e-mail.',true);return}
+ const button=$('register-order');
+ button.disabled=true;
+ button.textContent='REGISTRANDO PEDIDO...';
+ status('Registrando seu pedido com segurança...');
+ try{
+  const {data,error}=await client.rpc('rau7s_create_order',{
+   p_customer_name:name,
+   p_customer_email:email,
+   p_product_name:product||'Guia completo RAU7S'
+  });
+  if(error)throw error;
+  const order=Array.isArray(data)?data[0]:data;
+  if(!order||!order.order_id)throw new Error('O sistema não retornou o número do pedido.');
+  currentOrder=order;
+  currentPix=order.pix_code;
+  $('pix-code').textContent=currentPix;
+  $('payment-loading').classList.add('hidden');
+  $('payment-details').classList.remove('hidden');
+  $('payment-note').textContent='Pedido registrado. Faça o Pix e envie o comprovante pelo WhatsApp. A equipe confirmará manualmente o recebimento antes de liberar o material. Não envie senhas ou códigos bancários.';
+  $('copy-status').textContent='Pedido #'+order.order_id+' • '+money(order.amount_cents)+' • Aguardando pagamento.';
+  const digits=String(order.whatsapp||'').replace(/\D/g,'');
+  const message='Olá! Fiz um pedido na RAU7S.\nPedido: '+order.order_id+'\nNome: '+name+'\nE-mail: '+email+'\nProduto: '+product+'\nValor: '+money(order.amount_cents)+'\nEstou enviando o comprovante do Pix.';
+  if(digits.length>=10){
+   $('whatsapp-link').href='https://wa.me/'+digits+'?text='+encodeURIComponent(message);
+   $('whatsapp-link').textContent='ENVIAR COMPROVANTE PELO WHATSAPP';
+   $('whatsapp-link').classList.remove('hidden');
+  }
+  if(order.support_email){
+   $('email-link').href='mailto:'+encodeURIComponent(order.support_email)+'?subject='+encodeURIComponent('Comprovante pedido '+order.order_id)+'&body='+encodeURIComponent(message);
+   $('email-link').classList.remove('hidden');
+  }
+  $('order-form').querySelectorAll('input,button').forEach(el=>el.disabled=true);
+  status('Pedido registrado! Agora faça o Pix e envie o comprovante. A confirmação será manual.');
+  $('payment-panel').scrollIntoView({behavior:'smooth',block:'center'});
+ }catch(error){
+  status(error.message||'Não foi possível registrar o pedido. Tente novamente.',true);
+  button.disabled=false;
+  button.textContent='TENTAR NOVAMENTE';
+ }
 });
+$('copy-pix').addEventListener('click',async()=>{
+ if(!currentPix){showCopyMessage('O código Pix ainda não está disponível.');return}
+ try{
+  await navigator.clipboard.writeText(currentPix);
+  showCopyMessage('Código Pix copiado. Depois de pagar, envie o comprovante.');
+ }catch(e){
+  const area=document.createElement('textarea');area.value=currentPix;document.body.append(area);area.select();
+  const copied=document.execCommand('copy');area.remove();
+  showCopyMessage(copied?'Código Pix copiado.':'Não foi possível copiar. Selecione e copie o código manualmente.');
+ }
+});
+function showCopyMessage(message){$('copy-status').textContent=message}
+$('payment-details').classList.add('hidden');
 loadPayment();
 </script>
 
