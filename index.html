@@ -86,7 +86,7 @@ async function loadRau7sCatalog(){
 loadRau7sCatalog();
 </script>
 
-<style>
+<style id="rau7s-audio-styles">
 #rau7s-audio-control{position:fixed;right:18px;bottom:18px;z-index:9999;display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid #56d9e688;border-radius:999px;background:#101720ee;color:#f7f8fb;box-shadow:0 8px 28px #0008;font:700 12px Arial,sans-serif;cursor:pointer}
 #rau7s-audio-control .audio-dot{width:8px;height:8px;border-radius:50%;background:#f1cf58;box-shadow:0 0 10px #f1cf58}
 #rau7s-audio-control.playing .audio-dot{background:#56d9e6;box-shadow:0 0 10px #56d9e6}
@@ -219,21 +219,22 @@ button:focus-visible,.btn:focus-visible,.mini-btn:focus-visible,.action-link:foc
   toggle.setAttribute('aria-label',enabled?'Desativar sons dos botões':'Ativar sons dos botões');
   label.textContent=enabled?'SONS: ON':'SONS: OFF';
  };
- const tick=()=>{
+ const playTick=async()=>{
   if(!enabled)return;
   try{
-   const AudioCtx=window.AudioContext||window.webkitAudioContext;
-   if(!AudioCtx)return;
-   if(!ctx)ctx=new AudioCtx();
-   if(ctx.state==='suspended')ctx.resume();
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(!AC)return;
+   if(!ctx)ctx=new AC();
+   if(ctx.state==='suspended')await ctx.resume();
    const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
-   osc.type='sine';osc.frequency.setValueAtTime(720,now);
-   osc.frequency.exponentialRampToValueAtTime(520,now+.055);
+   osc.type='sine';
+   osc.frequency.setValueAtTime(580,now);
+   osc.frequency.exponentialRampToValueAtTime(460,now+.045);
    gain.gain.setValueAtTime(.0001,now);
-   gain.gain.exponentialRampToValueAtTime(.022,now+.008);
-   gain.gain.exponentialRampToValueAtTime(.0001,now+.075);
+   gain.gain.exponentialRampToValueAtTime(.035,now+.006);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+.058);
    osc.connect(gain);gain.connect(ctx.destination);
-   osc.start(now);osc.stop(now+.08);
+   osc.start(now);osc.stop(now+.06);
   }catch(e){}
  };
  toggle.addEventListener('click',()=>{
@@ -241,11 +242,84 @@ button:focus-visible,.btn:focus-visible,.mini-btn:focus-visible,.action-link:foc
   try{localStorage.setItem('rau7s_ui_sounds',enabled?'on':'off')}catch(e){}
   paint();
  });
- document.addEventListener('click',event=>{
-  if(event.target.closest('#rau7s-sound-control,#rau7s-audio-control'))return;
-  if(event.target.closest('button,.btn,.mini-btn,.action-link,a[role="button"]'))tick();
+ document.addEventListener('pointerdown',event=>{
+  const target=event.target;
+  if(!(target instanceof Element))return;
+  if(target.closest('#rau7s-sound-control,#rau7s-audio-control'))return;
+  const control=target.closest('button:not(:disabled),.btn,.mini-btn,.action-link,a[role="button"]');
+  if(control && !control.hasAttribute('disabled'))playTick();
  },true);
  paint();
+})();
+</script>
+<script id="rau7s-persistent-navigation">
+(()=>{
+ if(window.__rau7sRouterInstalled)return;
+ window.__rau7sRouterInstalled=true;
+ const persistentSelectors=[
+  '#rau7s-background-audio','#rau7s-audio-control','#rau7s-audio-styles',
+  '#rau7s-sound-control','#rau7s-interactions','#rau7s-interaction-script',
+  '#rau7s-persistent-navigation'
+ ];
+ const isLocalPage=url=>{
+  if(url.origin!==location.origin)return false;
+  const path=url.pathname;
+  return /\/RAU7S\/(?:index\.html|cadastro\.html)?$/.test(path);
+ };
+ async function navigate(url,addHistory=true){
+  try{
+   const response=await fetch(url.href,{cache:'no-store'});
+   if(!response.ok)throw new Error('Falha ao abrir a página');
+   const html=await response.text();
+   const next=new DOMParser().parseFromString(html,'text/html');
+   const nextStyle=next.head.querySelector('style');
+   const currentStyle=document.head.querySelector('style');
+   if(nextStyle&&currentStyle)currentStyle.textContent=nextStyle.textContent;
+   document.title=next.title||'RAU7S';
+   next.head.querySelectorAll('meta[name="description"],meta[property^="og:"],meta[name^="twitter:"]').forEach(meta=>{
+    const selector=meta.hasAttribute('property')?'meta[property="'+meta.getAttribute('property')+'"]':'meta[name="'+meta.getAttribute('name')+'"]';
+    const old=document.head.querySelector(selector);
+    if(old)old.replaceWith(meta.cloneNode(true));else document.head.append(meta.cloneNode(true));
+   });
+   const keep=[];
+   persistentSelectors.forEach(selector=>document.querySelectorAll(selector).forEach(node=>{if(!keep.includes(node))keep.push(node)}));
+   const incoming=[...next.body.childNodes].filter(node=>{
+    if(node.nodeType!==1)return true;
+    return !persistentSelectors.some(selector=>node.matches(selector));
+   });
+   document.body.replaceChildren(...incoming);
+   keep.forEach(node=>document.body.append(node));
+   const scripts=[...document.body.querySelectorAll('script')].filter(s=>!s.matches('#rau7s-interaction-script,#rau7s-persistent-navigation'));
+   for(const oldScript of scripts){
+    const fresh=document.createElement('script');
+    [...oldScript.attributes].forEach(a=>fresh.setAttribute(a.name,a.value));
+    if(oldScript.src){
+     await new Promise(resolve=>{fresh.onload=resolve;fresh.onerror=resolve;oldScript.replaceWith(fresh)});
+    }else{
+     fresh.textContent=oldScript.textContent;
+     oldScript.replaceWith(fresh);
+    }
+   }
+   if(addHistory)history.pushState({},'',url.href);
+   if(url.hash){
+    const target=document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    if(target)target.scrollIntoView();
+   }else window.scrollTo(0,0);
+   document.dispatchEvent(new CustomEvent('rau7s:navigated',{detail:{url:url.href}}));
+  }catch(error){
+   location.href=url.href;
+  }
+ }
+ document.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  const anchor=event.target instanceof Element?event.target.closest('a[href]'):null;
+  if(!anchor||anchor.target==='_blank'||anchor.hasAttribute('download'))return;
+  const url=new URL(anchor.href,location.href);
+  if(url.hash&&url.pathname===location.pathname&&url.search===location.search)return;
+  if(!isLocalPage(url))return;
+  event.preventDefault();navigate(url,true);
+ });
+ window.addEventListener('popstate',()=>navigate(new URL(location.href),false));
 })();
 </script>
 </body>
