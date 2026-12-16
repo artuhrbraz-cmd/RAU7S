@@ -19,7 +19,7 @@
 <h1>Criar conta RAU7S</h1>
 <p>Esta é a configuração inicial do administrador. Depois da ativação, a criação de contas será bloqueada permanentemente.</p>
 <label for="setup-email">E-mail exclusivo do RAU7S</label><input id="setup-email" type="email" autocomplete="email" placeholder="seu-email@exemplo.com">
-<label for="setup-password">Nova senha (mínimo 12 caracteres)</label><input id="setup-password" type="password" autocomplete="new-password" minlength="12" placeholder="Crie uma senha forte">
+<label for="setup-password">Nova senha (mínimo 14 caracteres)</label><input id="setup-password" type="password" autocomplete="new-password" minlength="14" placeholder="Crie uma senha forte">
 <label for="setup-password-confirm">Confirme a senha</label><input id="setup-password-confirm" type="password" autocomplete="new-password" minlength="12" placeholder="Digite novamente">
 <label for="setup-token">Código de configuração único</label><input id="setup-token" type="password" autocomplete="off" placeholder="Código configurado pelo responsável">
 <button id="create-admin" type="button">CRIAR CONTA RAU7S</button>
@@ -81,7 +81,7 @@ async function checkInitialSetup(){
   if(!setupState.completed && !setupState.pending) show('first-setup');
   else show('login');
   if(setupState.pending){
-   const note=document.createElement('div');note.className='status';note.textContent='A conta RAU7S já foi criada. Confirme o e-mail enviado e depois entre aqui para concluir a ativação.';
+   const note=document.createElement('div');note.className='status';note.textContent='A conta RAU7S já foi criada. Entre com o novo e-mail e a nova senha para concluir a ativação.';
    $('login').append(note);
   }
  }catch(e){
@@ -97,9 +97,9 @@ $('create-admin').addEventListener('click',async()=>{
  const setupToken=$('setup-token').value;
  const status=$('setup-status');
  status.className='status';
- if(!email || password.length<12 || password!==confirm || !setupToken){
+ if(!email || password.length<14 || password!==confirm || !setupToken){
   status.className='status error';
-  status.textContent='Confira o e-mail, use uma senha com pelo menos 12 caracteres, confirme-a e informe o código de configuração.';
+  status.textContent='Confira o e-mail, use uma senha com pelo menos 14 caracteres, confirme-a e informe o código de configuração.';
   return;
  }
  const button=$('create-admin');button.disabled=true;button.textContent='CRIANDO CONTA...';
@@ -108,7 +108,7 @@ $('create-admin').addEventListener('click',async()=>{
   if(error) throw error;
   if(data?.error) throw new Error(data.error);
   status.className='status ok';
-  status.textContent='Conta criada. Abra o e-mail cadastrado, confirme o endereço e depois volte ao painel para entrar e concluir a ativação.';
+  status.textContent='Conta criada e e-mail confirmado. Saia desta tela e entre com os novos dados para concluir a ativação.';
   setupState.pending=true;
   $('setup-password').value='';$('setup-password-confirm').value='';$('setup-token').value='';
  }catch(e){
