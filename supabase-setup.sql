@@ -25,7 +25,8 @@ create policy "RAU7S admins can update settings"
 on public.rau7s_payment_settings for update to authenticated
 using (exists (select 1 from public.admin_users where user_id = (select auth.uid())))
 with check (exists (select 1 from public.admin_users where user_id = (select auth.uid())));
-grant select on public.rau7s_payment_settings to anon, authenticated;
-grant insert, update on public.rau7s_payment_settings to authenticated;
+revoke all privileges on table public.rau7s_payment_settings from anon, authenticated;
+grant select on table public.rau7s_payment_settings to anon, authenticated;
+grant insert, update on table public.rau7s_payment_settings to authenticated;
 -- Não exponha service_role/secret keys no navegador.
 -- O valor Pix é público por definição quando publicado na página de checkout.
