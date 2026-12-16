@@ -13,6 +13,18 @@
 <body>
 <main class="wrap">
 <div class="brand">RAU7S <span style="color:#fff">/ ADMIN</span></div>
+
+<section class="card hidden" id="first-setup">
+<div class="eyebrow">Configuração única</div>
+<h1>Criar conta RAU7S</h1>
+<p>Esta é a configuração inicial do administrador. Depois da ativação, a criação de contas será bloqueada permanentemente.</p>
+<label for="setup-email">E-mail exclusivo do RAU7S</label><input id="setup-email" type="email" autocomplete="email" placeholder="seu-email@exemplo.com">
+<label for="setup-password">Nova senha (mínimo 12 caracteres)</label><input id="setup-password" type="password" autocomplete="new-password" minlength="12" placeholder="Crie uma senha forte">
+<label for="setup-password-confirm">Confirme a senha</label><input id="setup-password-confirm" type="password" autocomplete="new-password" minlength="12" placeholder="Digite novamente">
+<label for="setup-token">Código de configuração único</label><input id="setup-token" type="password" autocomplete="off" placeholder="Código configurado pelo responsável">
+<button id="create-admin" type="button">CRIAR CONTA RAU7S</button>
+<div class="status hidden" id="setup-status" role="status"></div>
+</section>
 <section class="card" id="login">
 <div class="eyebrow">Acesso restrito</div>
 <h1>Entrar no painel</h1>
@@ -59,7 +71,52 @@ if(!window.supabase || !window.supabase.createClient){
  throw new Error('Biblioteca Supabase não carregada');
 }
 let supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-function show(id){['login','dashboard','new-password'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+const SETUP_FUNCTION='rau7s-admin-setup';
+let setupState={completed:false,pending:false};
+async function checkInitialSetup(){
+ try{
+  const {data,error}=await supabase.functions.invoke(SETUP_FUNCTION,{body:{action:'status'}});
+  if(error) throw error;
+  setupState=data||{completed:true,pending:false};
+  if(!setupState.completed && !setupState.pending) show('first-setup');
+  else show('login');
+  if(setupState.pending){
+   const note=document.createElement('div');note.className='status';note.textContent='A conta RAU7S já foi criada. Confirme o e-mail enviado e depois entre aqui para concluir a ativação.';
+   $('login').append(note);
+  }
+ }catch(e){
+  show('login');
+  const note=document.createElement('div');note.className='status error';note.textContent='Não foi possível verificar o estado da configuração inicial. Atualize a página ou tente novamente.';
+  $('login').append(note);
+ }
+}
+$('create-admin').addEventListener('click',async()=>{
+ const email=$('setup-email').value.trim();
+ const password=$('setup-password').value;
+ const confirm=$('setup-password-confirm').value;
+ const setupToken=$('setup-token').value;
+ const status=$('setup-status');
+ status.className='status';
+ if(!email || password.length<12 || password!==confirm || !setupToken){
+  status.className='status error';
+  status.textContent='Confira o e-mail, use uma senha com pelo menos 12 caracteres, confirme-a e informe o código de configuração.';
+  return;
+ }
+ const button=$('create-admin');button.disabled=true;button.textContent='CRIANDO CONTA...';
+ try{
+  const {data,error}=await supabase.functions.invoke(SETUP_FUNCTION,{body:{action:'create',email,password,setupToken}});
+  if(error) throw error;
+  if(data?.error) throw new Error(data.error);
+  status.className='status ok';
+  status.textContent='Conta criada. Abra o e-mail cadastrado, confirme o endereço e depois volte ao painel para entrar e concluir a ativação.';
+  setupState.pending=true;
+  $('setup-password').value='';$('setup-password-confirm').value='';$('setup-token').value='';
+ }catch(e){
+  status.className='status error';
+  status.textContent=e?.message||'Não foi possível criar a conta. Verifique o código e tente novamente.';
+ }finally{button.disabled=false;button.textContent='CRIAR CONTA RAU7S';}
+});
+function show(id){['login','dashboard','new-password','first-setup'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function message(text,kind=''){const el=$('save-status');el.textContent=text;el.className='status '+kind}
 $('forgot-password').addEventListener('click',async()=>{
  const email=$('login-email').value.trim();
@@ -100,6 +157,15 @@ $('sign-in').addEventListener('click',async()=>{
  try{
  const {data,error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});
  if(error){alert('Não foi possível entrar. Confira o e-mail e a senha da conta administrativa.');return}
+ if(setupState.pending){
+  const {data:finalized,error:finalizeError}=await supabase.functions.invoke(SETUP_FUNCTION,{body:{action:'finalize'}});
+  if(finalizeError || finalized?.error){
+   await supabase.auth.signOut();
+   alert(finalized?.error||'Não foi possível concluir a ativação da conta RAU7S. Confirme o e-mail e tente novamente.');
+   return;
+  }
+  setupState={completed:true,pending:false};
+ }
  const {data:admin,error:adminError}=await supabase.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
  if(adminError||!admin){await supabase.auth.signOut();alert('Esta conta não possui permissão administrativa na RAU7S.');return}
  await loadSettings();
@@ -140,7 +206,7 @@ async function loadOrders(){
 }
 $('refresh-orders').addEventListener('click',loadOrders);
 $('sign-out').addEventListener('click',async()=>{await supabase.auth.signOut();show('login')});
-show('login');
+checkInitialSetup();
 </script>
 </body>
 </html>
