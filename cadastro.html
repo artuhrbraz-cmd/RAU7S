@@ -69,10 +69,14 @@ loadPayment();
 </script>
 
 <style id="rau7s-audio-styles">
-#rau7s-audio-control{position:fixed;right:18px;bottom:18px;z-index:9999;display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid #56d9e688;border-radius:999px;background:#101720ee;color:#f7f8fb;box-shadow:0 8px 28px #0008;font:700 12px Arial,sans-serif;cursor:pointer}
+#rau7s-audio-control{position:fixed;right:18px;bottom:18px;z-index:9999;display:flex;align-items:center;gap:7px;padding:9px 11px;max-width:calc(50vw - 24px);box-sizing:border-box;white-space:nowrap;border:1px solid #56d9e688;border-radius:999px;background:#101720ee;color:#f7f8fb;box-shadow:0 8px 28px #0008;font:700 11px Arial,sans-serif;cursor:pointer}
 #rau7s-audio-control .audio-dot{width:8px;height:8px;border-radius:50%;background:#f1cf58;box-shadow:0 0 10px #f1cf58}
 #rau7s-audio-control.playing .audio-dot{background:#56d9e6;box-shadow:0 0 10px #56d9e6}
 #rau7s-audio-control:focus-visible{outline:2px solid #f1cf58;outline-offset:3px}
+@media(max-width:520px){
+ #rau7s-audio-control{right:8px;bottom:12px;gap:5px;padding:7px 8px;max-width:calc(50vw - 18px);font-size:9px}
+ #rau7s-audio-control .audio-dot{width:6px;height:6px;flex:0 0 6px}
+}
 </style>
 <audio id="rau7s-background-audio" preload="auto" loop playsinline>
  <source src="https://raw.githubusercontent.com/artuhrbraz-cmd/RAU7S/main/Happy%20Nation%20-%20Ace%20Of%20Base%20(Tradu%C3%A7%C3%A3o_Lyrics)(M4A_128K).m4a" type="audio/mp4">
@@ -182,7 +186,7 @@ button:focus-visible,.btn:focus-visible,.mini-btn:focus-visible,.action-link:foc
 .product:hover,.item:hover{transform:translateY(-3px);box-shadow:0 10px 28px #0005}
 #rau7s-sound-control{
  position:fixed;left:18px;bottom:18px;z-index:10000;
- display:flex;align-items:center;gap:8px;padding:10px 13px;
+ display:flex;align-items:center;gap:7px;padding:9px 11px;max-width:calc(50vw - 24px);box-sizing:border-box;white-space:nowrap;
  border:1px solid #56d9e688;border-radius:999px;
  background:#101720ee;color:#f7f8fb;box-shadow:0 8px 28px #0008;
  font:700 11px Arial,sans-serif;cursor:pointer;
@@ -192,7 +196,10 @@ button:focus-visible,.btn:focus-visible,.mini-btn:focus-visible,.action-link:foc
 #rau7s-sound-control .sound-dot{width:7px;height:7px;border-radius:50%;background:#56d9e6;box-shadow:0 0 9px #56d9e6}
 #rau7s-sound-control.off .sound-dot{background:#89919d;box-shadow:none}
 #rau7s-sound-control:focus-visible{outline:2px solid #f1cf58;outline-offset:3px}
-@media(max-width:520px){#rau7s-sound-control{left:10px;bottom:12px;padding:9px 11px;font-size:10px}}
+@media(max-width:520px){
+ #rau7s-sound-control{left:8px;bottom:12px;gap:5px;padding:7px 8px;max-width:calc(50vw - 18px);font-size:9px}
+ #rau7s-sound-control .sound-dot{width:6px;height:6px;flex:0 0 6px}
+}
 @media(prefers-reduced-motion:reduce){
  button,.btn,.mini-btn,.action-link,a[role="button"],.product,.card,.item,.dialog,#rau7s-sound-control{
   transition:none!important;animation:none!important;scroll-behavior:auto!important
