@@ -42,49 +42,72 @@ a{display:block;margin-top:18px;text-align:center;color:#c7d0dc;font-size:13px}
 </section>
 <a href="admin.html">Voltar ao painel de administração</a>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL = 'https://xlazpgwsxilrjtvohyij.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_i5dism7cXa4dAj2G0vEhwQ_IhK8nnK3';
 const ADMIN_EMAIL = 'artuhrbraz@gmail.com';
 const button = document.getElementById('setup');
 const statusBox = document.getElementById('status');
+let supabaseClient = null;
 
 function showStatus(message, type) {
   statusBox.textContent = message;
   statusBox.className = 'status show ' + type;
 }
 
-// Evita que uma falha ao carregar a biblioteca deixe o botão aparentemente sem ação.
-if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-  showStatus('A página não conseguiu carregar o componente de conexão. Verifique a internet, atualize a página e tente novamente.', 'error');
-  button.disabled = true;
-  button.textContent = 'CONEXÃO INDISPONÍVEL';
-  throw new Error('Supabase JS não carregou.');
+function loadSupabaseLibrary(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = () => window.supabase?.createClient ? resolve() : reject(new Error('Biblioteca carregada sem a função de conexão.'));
+    script.onerror = () => reject(new Error('Não foi possível carregar a biblioteca de conexão.'));
+    document.head.appendChild(script);
+  });
 }
 
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+async function getClient() {
+  if (supabaseClient) return supabaseClient;
+  const sources = [
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+    'https://unpkg.com/@supabase/supabase-js@2'
+  ];
+  let lastError;
+  for (const src of sources) {
+    try {
+      if (!window.supabase?.createClient) await loadSupabaseLibrary(src);
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      return supabaseClient;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError || new Error('Biblioteca de conexão indisponível.');
+}
 
 button.addEventListener('click', async () => {
-  const password = document.getElementById('password').value;
+  const passwordInput = document.getElementById('password');
+  const password = passwordInput.value;
   if (!password) {
     showStatus('Digite a senha da conta autorizada.', 'error');
     return;
   }
 
   button.disabled = true;
-  button.textContent = 'VERIFICANDO CONTA...';
-  statusBox.className = 'status';
+  button.textContent = 'CONECTANDO...';
+  showStatus('Iniciando conexão segura...', '');
 
   try {
-    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+    const client = await getClient();
+    button.textContent = 'VERIFICANDO CONTA...';
+    const { data: authData, error: authError } = await client.auth.signInWithPassword({
       email: ADMIN_EMAIL,
       password
     });
-    if (authError) throw new Error('Não foi possível entrar. Confira a senha e tente novamente.');
+    if (authError) throw new Error('Falha no login: ' + authError.message);
 
-    const { data, error } = await supabase.rpc('bootstrap_rau7s_admin');
-    if (error) throw new Error(error.message || 'Não foi possível concluir a configuração.');
+    const { data, error } = await client.rpc('bootstrap_rau7s_admin');
+    if (error) throw new Error('Login aceito, mas a liberação falhou: ' + error.message);
 
     showStatus(
       data?.already_admin
@@ -92,10 +115,10 @@ button.addEventListener('click', async () => {
         : 'Administrador configurado com sucesso! Agora abra o painel e entre com a mesma conta.',
       'ok'
     );
-    document.getElementById('password').value = '';
+    passwordInput.value = '';
     button.textContent = 'CONFIGURAÇÃO CONCLUÍDA';
   } catch (error) {
-    showStatus(error.message || 'Ocorreu um erro. Tente novamente.', 'error');
+    showStatus(error.message || 'Ocorreu um erro inesperado. Atualize a página e tente novamente.', 'error');
     button.disabled = false;
     button.textContent = 'CONFIGURAR ADMINISTRADOR';
   }
