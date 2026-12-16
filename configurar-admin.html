@@ -1,130 +1,82 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08090d">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090d">
 <title>Configuração inicial | RAU7S</title>
 <style>
-:root{color-scheme:dark;--bg:#08090d;--panel:#141a23;--line:#ffffff20;--muted:#aab2bf;--green:#00e968;--cyan:#56d9e6;--red:#ff6878}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:20px;background:radial-gradient(ellipse at 80% 0%,#10352a 0,transparent 42%),var(--bg);color:#f7f8fb;font-family:Arial,sans-serif;display:grid;place-items:center}
-main{width:min(480px,100%)}
-.brand{font-weight:950;letter-spacing:4px;color:var(--green);font-size:15px;margin:0 0 18px}
-.card{padding:24px;border:1px solid var(--line);border-radius:12px;background:#111720ed;box-shadow:0 18px 60px #0006}
-.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
-h1{font-size:clamp(25px,5vw,34px);margin:12px 0}
-p{color:var(--muted);font-size:14px;line-height:1.6}
-label{display:block;margin:16px 0 7px;font-size:12px;color:#dce2ea}
-input{width:100%;padding:13px;border-radius:6px;border:1px solid #ffffff30;background:#090d13;color:white;font:inherit;font-size:15px}
-button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:6px;background:var(--green);color:#031008;font-weight:900;letter-spacing:.4px;cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}
-.status{display:none;margin-top:14px;padding:12px;border-radius:7px;background:#ffffff09;border:1px solid var(--line);font-size:13px;line-height:1.5;color:#c1c9d4}
-.status.show{display:block}.status.error{border-color:#ff687855;color:#ffb4bd}.status.ok{border-color:#00e96855;color:#a9ffd0}
-.note{margin-top:16px;padding:12px;border-left:3px solid var(--cyan);background:#ffffff08;font-size:12px;line-height:1.6;color:#c7d0dc}
-a{display:block;margin-top:18px;text-align:center;color:#c7d0dc;font-size:13px}
+:root{color-scheme:dark;--bg:#08090d;--line:#ffffff20;--muted:#aab2bf;--green:#00e968;--cyan:#56d9e6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px;background:radial-gradient(ellipse at 80% 0%,#10352a 0,transparent 42%),var(--bg);color:#f7f8fb;font-family:Arial,sans-serif;display:grid;place-items:center}
+main{width:min(480px,100%)}.brand{font-weight:950;letter-spacing:4px;color:var(--green);font-size:15px;margin:0 0 18px}.card{padding:24px;border:1px solid var(--line);border-radius:12px;background:#111720ed;box-shadow:0 18px 60px #0006}
+.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:3px;text-transform:uppercase}h1{font-size:clamp(25px,5vw,34px);margin:12px 0}p{color:var(--muted);font-size:14px;line-height:1.6}
+label{display:block;margin:16px 0 7px;font-size:12px;color:#dce2ea}input{width:100%;padding:13px;border-radius:6px;border:1px solid #ffffff30;background:#090d13;color:white;font:inherit;font-size:15px}
+button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:6px;background:var(--green);color:#031008;font-weight:900;letter-spacing:.4px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+.status{display:none;margin-top:14px;padding:12px;border-radius:7px;background:#ffffff09;border:1px solid var(--line);font-size:13px;line-height:1.5;color:#c1c9d4}.status.show{display:block}.status.error{border-color:#ff687855;color:#ffb4bd}.status.ok{border-color:#00e96855;color:#a9ffd0}
+.note{margin-top:16px;padding:12px;border-left:3px solid var(--cyan);background:#ffffff08;font-size:12px;line-height:1.6;color:#c7d0dc}.hidden{display:none!important}a{display:block;margin-top:18px;text-align:center;color:#c7d0dc;font-size:13px}
 </style>
 </head>
-<body>
-<main>
+<body><main>
 <div class="brand">RAU7S / CONFIGURAÇÃO</div>
 <section class="card">
-<div class="eyebrow">Etapa única • Administrador</div>
-<h1>Ativar acesso ao painel</h1>
-<p>Entre com a conta autorizada. O sistema verificará o e-mail confirmado e liberará o painel somente para essa conta. Esta etapa só pode ser concluída uma vez.</p>
-<label for="email">E-mail autorizado</label>
-<input id="email" type="email" value="artuhrbraz@gmail.com" readonly>
-<label for="password">Senha da conta</label>
-<input id="password" type="password" autocomplete="current-password" placeholder="Digite a senha da conta autorizada" required>
-<button id="setup" type="button" onclick="startAdminSetup()">CONFIGURAR ADMINISTRADOR</button>
-<div id="status" class="status show" role="status" aria-live="polite">Carregando os recursos da página...</div>
-<div class="note">A senha é enviada diretamente ao Supabase Auth para autenticação. Ela não é gravada nesta página nem enviada ao repositório. Peça a um responsável adulto para acompanhar esta etapa e inserir a senha diretamente aqui.</div>
-</section>
-<a href="admin.html">Voltar ao painel de administração</a>
+<div class="eyebrow">Etapa única • Administrador</div><h1>Configurar acesso ao painel</h1>
+<p>Primeiro, enviaremos um link de recuperação para o e-mail autorizado. Abra esse link neste mesmo aparelho para definir uma senha nova e concluir a ativação.</p>
+<label for="email">E-mail autorizado</label><input id="email" type="email" value="artuhrbraz@gmail.com" readonly>
+<button id="send-link" type="button" onclick="sendRecoveryLink()">ENVIAR LINK PARA CRIAR SENHA</button>
+<div id="new-password-area" class="hidden">
+<label for="new-password">Nova senha (mínimo de 12 caracteres)</label><input id="new-password" type="password" autocomplete="new-password" minlength="12" placeholder="Crie uma senha nova">
+<label for="confirm-password">Confirmar nova senha</label><input id="confirm-password" type="password" autocomplete="new-password" minlength="12" placeholder="Digite a senha novamente">
+<button id="finish-setup" type="button" onclick="finishAdminSetup()">SALVAR SENHA E ATIVAR ADMINISTRADOR</button>
+</div>
+<div id="status" class="status show" role="status" aria-live="polite">Carregando conexão segura...</div>
+<div class="note">O link será enviado ao e-mail da conta. Um responsável adulto deve acompanhar o processo e definir a senha diretamente nesta página. Nunca compartilhe a senha ou o link de recuperação no chat.</div>
+</section><a href="admin.html">Voltar ao painel de administração</a>
 </main>
-
 <script>
-const SUPABASE_URL = 'https://xlazpgwsxilrjtvohyij.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_i5dism7cXa4dAj2G0vEhwQ_IhK8nnK3';
-const ADMIN_EMAIL = 'artuhrbraz@gmail.com';
-const button = document.getElementById('setup');
-const statusBox = document.getElementById('status');
-let supabaseClient = null;
-
-function showStatus(message, type) {
-  statusBox.textContent = message;
-  statusBox.className = 'status show ' + type;
+const SUPABASE_URL='https://xlazpgwsxilrjtvohyij.supabase.co';
+const SUPABASE_KEY='sb_publishable_i5dism7cXa4dAj2G0vEhwQ_IhK8nnK3';
+const ADMIN_EMAIL='artuhrbraz@gmail.com';
+const $=id=>document.getElementById(id);
+let client=null, recoverySession=false;
+function showStatus(message,type=''){const el=$('status');el.textContent=message;el.className='status show '+type;}
+function loadLibrary(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=()=>window.supabase?.createClient?resolve():reject(new Error('A biblioteca de autenticação não foi inicializada.'));s.onerror=()=>reject(new Error('Não foi possível carregar a biblioteca de autenticação.'));document.head.appendChild(s);});}
+async function getClient(){
+ if(client)return client;
+ let last;
+ for(const src of ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2']){
+  try{if(!window.supabase?.createClient)await loadLibrary(src);client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);client.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){recoverySession=true;$('new-password-area').classList.remove('hidden');$('send-link').classList.add('hidden');showStatus('Link validado. Agora crie e confirme a nova senha.', 'ok');}});return client;}catch(e){last=e;}
+ }
+ throw last||new Error('Não foi possível iniciar a conexão.');
 }
-
-function loadSupabaseLibrary(src) {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = src;
-    script.onload = () => window.supabase?.createClient ? resolve() : reject(new Error('Biblioteca carregada sem a função de conexão.'));
-    script.onerror = () => reject(new Error('Não foi possível carregar a biblioteca de conexão.'));
-    document.head.appendChild(script);
-  });
+async function sendRecoveryLink(){
+ const b=$('send-link');b.disabled=true;b.textContent='ENVIANDO...';showStatus('Solicitando link de recuperação...');
+ try{
+  const db=await getClient();
+  const {error}=await db.auth.resetPasswordForEmail(ADMIN_EMAIL,{redirectTo:location.href.split('#')[0].split('?')[0]});
+  if(error)throw error;
+  showStatus('Solicitação enviada. Confira a caixa de entrada e o spam de '+ADMIN_EMAIL+'. Abra o link neste mesmo aparelho. Se o Supabase informar erro de redirecionamento, será necessário autorizar esta URL nas configurações de autenticação.','ok');
+  b.textContent='LINK SOLICITADO';
+ }catch(e){showStatus('Não foi possível enviar o link: '+(e.message||'erro inesperado'),'error');b.disabled=false;b.textContent='ENVIAR LINK PARA CRIAR SENHA';}
 }
-
-async function getClient() {
-  if (supabaseClient) return supabaseClient;
-  const sources = [
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
-    'https://unpkg.com/@supabase/supabase-js@2'
-  ];
-  let lastError;
-  for (const src of sources) {
-    try {
-      if (!window.supabase?.createClient) await loadSupabaseLibrary(src);
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      return supabaseClient;
-    } catch (error) {
-      lastError = error;
-    }
-  }
-  throw lastError || new Error('Biblioteca de conexão indisponível.');
+async function finishAdminSetup(){
+ const b=$('finish-setup'),p=$('new-password').value,c=$('confirm-password').value;
+ if(!recoverySession){showStatus('Abra primeiro o link enviado ao e-mail neste mesmo aparelho.','error');return;}
+ if(p.length<12){showStatus('A senha precisa ter pelo menos 12 caracteres.','error');return;}
+ if(p!==c){showStatus('As senhas não são iguais. Confira os dois campos.','error');return;}
+ b.disabled=true;b.textContent='SALVANDO...';
+ try{
+  const db=await getClient();
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+  if(sessionError||!sessionData.session)throw new Error('A sessão de recuperação expirou. Solicite um novo link.');
+  const {data:userData,error:updateError}=await db.auth.updateUser({password:p});
+  if(updateError)throw updateError;
+  if((userData.user?.email||'').toLowerCase()!==ADMIN_EMAIL.toLowerCase())throw new Error('A sessão não pertence ao e-mail autorizado.');
+  const {data,error}=await db.rpc('bootstrap_rau7s_admin');
+  if(error)throw error;
+  $('new-password').value='';$('confirm-password').value='';
+  $('new-password-area').classList.add('hidden');
+  showStatus(data?.already_admin?'Esta conta já estava autorizada como administradora.':'Senha criada e administrador ativado com sucesso! Agora entre no painel com o e-mail e a nova senha.','ok');
+  b.textContent='CONFIGURAÇÃO CONCLUÍDA';
+ }catch(e){showStatus('Não foi possível concluir: '+(e.message||'erro inesperado'),'error');b.disabled=false;b.textContent='SALVAR SENHA E ATIVAR ADMINISTRADOR';}
 }
-
-async function startAdminSetup() {
-  const passwordInput = document.getElementById('password');
-  const password = passwordInput.value;
-  if (!password) {
-    showStatus('Digite a senha da conta autorizada.', 'error');
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = 'CONECTANDO...';
-  showStatus('Iniciando conexão segura...', '');
-
-  try {
-    const client = await getClient();
-    button.textContent = 'VERIFICANDO CONTA...';
-    const { data: authData, error: authError } = await client.auth.signInWithPassword({
-      email: ADMIN_EMAIL,
-      password
-    });
-    if (authError) throw new Error('Falha no login: ' + authError.message);
-
-    const { data, error } = await client.rpc('bootstrap_rau7s_admin');
-    if (error) throw new Error('Login aceito, mas a liberação falhou: ' + error.message);
-
-    showStatus(
-      data?.already_admin
-        ? 'Esta conta já está autorizada. A configuração inicial já foi concluída.'
-        : 'Administrador configurado com sucesso! Agora abra o painel e entre com a mesma conta.',
-      'ok'
-    );
-    passwordInput.value = '';
-    button.textContent = 'CONFIGURAÇÃO CONCLUÍDA';
-  } catch (error) {
-    showStatus(error.message || 'Ocorreu um erro inesperado. Atualize a página e tente novamente.', 'error');
-    button.disabled = false;
-    button.textContent = 'CONFIGURAR ADMINISTRADOR';
-  }
-}
-window.addEventListener('error', event => showStatus('Erro no JavaScript: ' + (event.message || 'falha inesperada'), 'error'));
-showStatus('Página carregada. O botão está pronto para iniciar a conexão.', '');
-</script>
-</body>
-</html>
+window.addEventListener('error',e=>showStatus('Erro na página: '+(e.message||'falha inesperada'),'error'));
+getClient().then(()=>showStatus('Página pronta. Solicite o link para criar uma senha nova.','ok')).catch(e=>showStatus(e.message,'error'));
+</script></body></html>
