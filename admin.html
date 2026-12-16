@@ -13,7 +13,7 @@
 <body>
 <main class="wrap">
 <div class="brand">RAU7S <span style="color:#fff">/ ADMIN</span></div>
-<section class="card hidden" id="login">
+<section class="card" id="login">
 <div class="eyebrow">Acesso restrito</div>
 <h1>Entrar no painel</h1>
 <p>Use a conta administrativa criada no Supabase pelo responsável autorizado.</p>
@@ -42,6 +42,11 @@
 const $=id=>document.getElementById(id);
 const SUPABASE_URL="https://nabvdjbltdqxouhxgiri.supabase.co";
 const SUPABASE_KEY="sb_publishable_mo-snJgWT3VJTDBCkWCrPA_nZwsLt5Y";
+if(!window.supabase || !window.supabase.createClient){
+ const note=document.createElement('div');note.className='status error';note.textContent='O sistema de autenticação não carregou. Verifique a conexão e atualize a página. Se continuar, tente abrir em outro navegador.';
+ $('login').append(note);
+ throw new Error('Biblioteca Supabase não carregada');
+}
 let supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 function show(id){['login','dashboard'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function message(text,kind=''){const el=$('save-status');el.textContent=text;el.className='status '+kind}
