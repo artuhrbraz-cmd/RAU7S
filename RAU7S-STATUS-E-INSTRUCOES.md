@@ -23,9 +23,10 @@ O frontend usa a chave pública publishable do projeto novo. Essa chave pode est
 5. Alterações de catálogo, configurações e pedidos exigem uma conta autenticada presente em `rau7s_admin_users`.
 6. Não existe cadastro público de administradores.
 7. Foram cadastradas quatro categorias e quatro produtos em rascunho, cada um com preço inicial de R$ 20,00.
-8. Foi criada a linha inicial das configurações de pagamento, com preço padrão de R$ 20,00 e Pix/contatos vazios.
-9. O painel foi refeito para apontar para o novo projeto, com login, produtos, categorias, configurações e pedidos.
-10. A página de checkout foi pausada para não aceitar pedidos inseguros nem exibir um Pix antigo. Nenhum pagamento deve ser feito pela página enquanto o checkout estiver pausado.
+8. O catálogo da página inicial agora consulta os produtos ativos do novo Supabase; quando não houver produtos publicados, mostra uma mensagem de preparação.
+9. Foi criada a linha inicial das configurações de pagamento, com preço padrão de R$ 20,00 e Pix/contatos vazios.
+10. O painel foi refeito para apontar para o novo projeto, com login, produtos, categorias, configurações e pedidos.
+11. A página de checkout foi pausada para não aceitar pedidos inseguros nem exibir um Pix antigo. Nenhum pagamento deve ser feito pela página enquanto o checkout estiver pausado.
 
 ## Importante: nada antigo foi apagado
 
@@ -69,7 +70,7 @@ Não compartilhar senha, link de recuperação, código de e-mail, chave secreta
 - Pedidos: 0.
 - Edge Functions: nenhuma.
 - Checkout: pausado intencionalmente.
-- Site público: visual estático preservado; ainda não é uma loja pronta para receber pagamentos.
+- Site público: catálogo conectado ao banco e mostra somente produtos ativos; ainda não é uma loja pronta para receber pagamentos.
 
 ## Regra de segurança
 
