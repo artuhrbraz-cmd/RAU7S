@@ -65,7 +65,7 @@ async function loadPayment(){
  try{
   const {data,error}=await client.from('rau7s_payment_settings').select('price_cents,pix_code,whatsapp,support_email').eq('id',1).single();
   if(error)throw error;
-  if(!data||!data.pix_code||!data.price_cents||data.price_cents<=0)throw new Error('A loja ainda não terminou de configurar o Pix.');
+  if(!data||!data.pix_code||data.pix_code.trim().length<11||!data.price_cents||data.price_cents<=0)throw new Error('A chave Pix cadastrada está incompleta. A loja precisa corrigir o Pix antes de receber pedidos.');
   $('price').textContent=money(data.price_cents);
   window.rau7sPaymentSettings=data;
   $('payment-loading').textContent='Preencha seus dados e registre o pedido. Depois você verá os dados Pix e poderá enviar o comprovante pelo WhatsApp.';
