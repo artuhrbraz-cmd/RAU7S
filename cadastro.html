@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090d">
+<title>Cadastro e aquisição | RAU7S</title>
+<style>
+:root{--bg:#08090d;--panel:#151a23;--line:#ffffff20;--muted:#aab2bf;--green:#00e968;--cyan:#56d9e6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 10%,#10352a 0,transparent 42%),var(--bg);color:#f7f8fb;font-family:Arial,sans-serif;display:grid;place-items:center;padding:24px}.card{width:min(540px,100%);padding:30px;border:1px solid var(--line);border-radius:14px;background:#111720ed;box-shadow:0 25px 80px #0009}.brand{font-weight:950;letter-spacing:4px;color:var(--green);font-size:14px}.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-top:32px}h1{font-size:clamp(30px,7vw,42px);line-height:1.05;margin:12px 0}p{color:var(--muted);line-height:1.6;font-size:14px}.product{margin:22px 0;padding:17px;border:1px solid #00e96855;border-radius:9px;background:#00e9680c}.product small{color:var(--green);font-weight:800;letter-spacing:2px}.product strong{display:block;font-size:20px;margin-top:7px}label{display:block;font-size:12px;color:#dce2ea;margin:16px 0 7px}input{width:100%;padding:14px;border-radius:6px;border:1px solid #ffffff30;background:#090d13;color:white;font-size:15px}button,.back{display:inline-flex;justify-content:center;align-items:center;width:100%;padding:15px;border:0;border-radius:6px;background:var(--green);color:#031008;font-weight:900;letter-spacing:.5px;margin-top:20px;cursor:pointer;text-decoration:none}.notice{margin-top:18px;padding:13px;border-radius:7px;background:#ffffff09;border:1px solid var(--line);font-size:12px;color:#c1c9d4;line-height:1.6}.status{display:none;margin-top:14px;padding:13px;border:1px solid #e8c75b55;background:#e8c75b10;border-radius:7px;color:#f2df9a;font-size:13px;line-height:1.5}.status.show{display:block}.back{background:#ffffff12;color:white;border:1px solid var(--line);margin-top:10px}@media(max-width:480px){.card{padding:23px}}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="brand">RAU7S</div>
+<div class="eyebrow">Área de aquisição • Guia digital</div>
+<h1>Tá quase na mão.</h1>
+<p>Confira o material escolhido e prepare seus dados para a etapa de compra. Papo reto: estamos deixando tudo pronto para uma experiência simples e segura.</p>
+<div class="product"><small>SEU MATERIAL</small><strong id="product-name">Guia completo RAU7S</strong></div>
+<form id="register-form">
+<label for="name">Nome</label>
+<input id="name" name="name" autocomplete="name" placeholder="Como podemos te chamar?" required>
+<label for="email">E-mail para receber as instruções</label>
+<input id="email" name="email" type="email" autocomplete="email" placeholder="seuemail@exemplo.com" required>
+<button type="submit">CONTINUAR PARA PAGAMENTO →</button>
+</form>
+<div class="status" id="status" role="status">Cadastro e checkout ainda estão em configuração. Nenhum dado foi enviado ou armazenado. Assim que conectarmos o provedor de pagamento, esta etapa seguirá para um checkout seguro.</div>
+<div class="notice">Ambiente em preparação: ainda não há cobrança ativa nem envio automático de materiais. Nunca informe senha de e-mail, dados completos de cartão ou códigos de segurança nesta página.</div>
+<a class="back" href="index.html">← VOLTAR À LOJA</a>
+</main>
+<script>
+const params=new URLSearchParams(location.search);
+const product=params.get('produto');
+if(product) document.getElementById('product-name').textContent=product;
+document.getElementById('register-form').addEventListener('submit',event=>{event.preventDefault();document.getElementById('status').classList.add('show')});
+</script>
+</body>
+</html>
