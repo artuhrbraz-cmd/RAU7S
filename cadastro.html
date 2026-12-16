@@ -271,6 +271,7 @@ button:focus-visible,.btn:focus-visible,.mini-btn:focus-visible,.action-link:foc
    });
    document.body.replaceChildren(...incoming);
    keep.forEach(node=>document.body.append(node));
+   if(addHistory)history.pushState({},'',url.href);
    const scripts=[...document.body.querySelectorAll('script')].filter(s=>!s.matches('#rau7s-interaction-script,#rau7s-persistent-navigation,#rau7s-audio-player-script'));
    for(const oldScript of scripts){
     const fresh=document.createElement('script');
@@ -282,7 +283,6 @@ button:focus-visible,.btn:focus-visible,.mini-btn:focus-visible,.action-link:foc
      oldScript.replaceWith(fresh);
     }
    }
-   if(addHistory)history.pushState({},'',url.href);
    if(url.hash){
     const target=document.getElementById(decodeURIComponent(url.hash.slice(1)));
     if(target)target.scrollIntoView();
