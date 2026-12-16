@@ -86,10 +86,24 @@ loadPayment();
  const button=document.getElementById('rau7s-audio-control');
  const label=document.getElementById('rau7s-audio-label');
  if(!audio||!button||!label)return;
- const KEY='rau7s_music_position';
+ const POSITION_KEY='rau7s_music_position';
+ const VOLUME_KEY='rau7s_music_volume';
+ const TARGET_VOLUME=0.18;
  let ramp=null;
- audio.volume=0;
+ const readSavedVolume=()=>{
+   try{
+     const value=Number(sessionStorage.getItem(VOLUME_KEY));
+     return Number.isFinite(value)&&value>=0&&value<=1?value:null;
+   }catch(e){return null}
+ };
+ const alreadyPlaying=!audio.paused&&!audio.ended;
+ const savedVolume=readSavedVolume();
+ // Never reset the volume of an audio element that is already playing.
+ if(!alreadyPlaying)audio.volume=savedVolume===null?0:savedVolume;
  audio.loop=true;
+ const saveVolume=()=>{
+   try{sessionStorage.setItem(VOLUME_KEY,String(audio.volume))}catch(e){}
+ };
  const setUI=(playing)=>{
    button.classList.toggle('playing',playing);
    label.textContent=playing?'PAUSAR MÚSICA':'ATIVAR MÚSICA';
@@ -97,21 +111,28 @@ loadPayment();
  };
  const rampVolume=()=>{
    if(ramp)clearInterval(ramp);
-   audio.volume=0;
-   const steps=50;
+   const from=audio.volume;
+   if(from>=TARGET_VOLUME-0.001){audio.volume=TARGET_VOLUME;saveVolume();return}
+   const duration=2400,steps=30,interval=duration/steps;
    let step=0;
    ramp=setInterval(()=>{
      step++;
-     audio.volume=Math.min(0.18,0.18*step/steps);
-     if(step>=steps)clearInterval(ramp);
-   },100);
+     const progress=Math.min(1,step/steps);
+     const eased=1-Math.pow(1-progress,3);
+     audio.volume=from+(TARGET_VOLUME-from)*eased;
+     saveVolume();
+     if(step>=steps){
+       clearInterval(ramp);ramp=null;
+       audio.volume=TARGET_VOLUME;saveVolume();
+     }
+   },interval);
  };
  const start=async()=>{
    try{
      if(!audio.dataset.positionRestored){
        audio.dataset.positionRestored='1';
        let saved=null;
-       try{saved=sessionStorage.getItem(KEY)}catch(e){}
+       try{saved=sessionStorage.getItem(POSITION_KEY)}catch(e){}
        if(saved){
          if(audio.readyState<1){
            await new Promise(resolve=>{
@@ -125,8 +146,8 @@ loadPayment();
          }
        }
      }
-     await audio.play();
-     rampVolume();
+     if(audio.paused)await audio.play();
+     if(audio.volume<TARGET_VOLUME-0.001)rampVolume();
      setUI(true);
    }catch(error){
      setUI(false);
@@ -134,17 +155,24 @@ loadPayment();
    }
  };
  audio.addEventListener('timeupdate',()=>{
-   if(Number.isFinite(audio.currentTime))sessionStorage.setItem(KEY,String(audio.currentTime));
+   if(Number.isFinite(audio.currentTime)){
+     try{sessionStorage.setItem(POSITION_KEY,String(audio.currentTime))}catch(e){}
+   }
  });
+ audio.addEventListener('volumechange',saveVolume);
  window.addEventListener('pagehide',()=>{
-   try{sessionStorage.setItem(KEY,String(audio.currentTime||0));}catch(e){}
+   try{
+     sessionStorage.setItem(POSITION_KEY,String(audio.currentTime||0));
+     sessionStorage.setItem(VOLUME_KEY,String(audio.volume));
+   }catch(e){}
  });
  audio.addEventListener('pause',()=>setUI(false));
  audio.addEventListener('play',()=>setUI(true));
  button.addEventListener('click',async()=>{
    if(!audio.paused){
      audio.pause();
-     if(ramp)clearInterval(ramp);
+     if(ramp){clearInterval(ramp);ramp=null}
+     saveVolume();
      return;
    }
    await start();
