@@ -43,11 +43,15 @@ let supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 function show(id){['login','dashboard'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function message(text,kind=''){const el=$('save-status');el.textContent=text;el.className='status '+kind}
 $('sign-in').addEventListener('click',async()=>{
+ const button=$('sign-in');button.disabled=true;button.textContent='VERIFICANDO...';
+ try{
  const {data,error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});
  if(error){alert('Não foi possível entrar. Confira o e-mail e a senha da conta administrativa.');return}
  const {data:admin,error:adminError}=await supabase.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
  if(adminError||!admin){await supabase.auth.signOut();alert('Esta conta não possui permissão administrativa na RAU7S.');return}
  await loadSettings();
+ }catch(e){alert('Falha de conexão com o Supabase. Confira sua internet e tente novamente.');}
+ finally{button.disabled=false;button.textContent='ENTRAR';}
 });
 async function loadSettings(){
  const {data,error}=await supabase.from('rau7s_payment_settings').select('pix_code,whatsapp,support_email').eq('id',1).single();
