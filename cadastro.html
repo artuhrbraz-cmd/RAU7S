@@ -100,8 +100,14 @@ loadPayment();
  };
  const alreadyPlaying=!audio.paused&&!audio.ended;
  const savedVolume=readSavedVolume();
- // Never reset the volume of an audio element that is already playing.
- if(!alreadyPlaying)audio.volume=savedVolume===null?0.18:savedVolume;
+ // This player has no mute mode: recover from a zero volume saved by an earlier session.
+ // Preserve a valid non-zero volume, including while navigating between pages.
+ if(savedVolume===null||savedVolume<=0.01){
+   audio.volume=0.18;
+ }else if(!alreadyPlaying){
+   audio.volume=savedVolume;
+ }
+ audio.muted=false;
  audio.loop=true;
  const saveVolume=()=>{
    try{sessionStorage.setItem(VOLUME_KEY,String(audio.volume))}catch(e){}
