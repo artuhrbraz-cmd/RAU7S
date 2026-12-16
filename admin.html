@@ -20,6 +20,17 @@
 <label for="login-email">E-mail administrativo</label><input id="login-email" type="email" autocomplete="username" placeholder="admin@exemplo.com">
 <label for="login-password">Senha</label><input id="login-password" type="password" autocomplete="current-password" placeholder="Senha da conta">
 <button id="sign-in">ENTRAR</button>
+<button class="secondary" id="forgot-password" type="button">ESQUECI MINHA SENHA</button>
+<div class="status hidden" id="recovery-status" role="status"></div>
+</section>
+<section class="card hidden" id="new-password">
+<div class="eyebrow">Recuperação de acesso</div>
+<h1>Nova senha</h1>
+<p>Defina uma nova senha para sua conta administrativa.</p>
+<label for="new-password-value">Nova senha</label><input id="new-password-value" type="password" autocomplete="new-password" minlength="8" placeholder="Pelo menos 8 caracteres">
+<label for="confirm-password-value">Confirme a nova senha</label><input id="confirm-password-value" type="password" autocomplete="new-password" minlength="8" placeholder="Digite novamente">
+<button id="save-new-password" type="button">SALVAR NOVA SENHA</button>
+<div class="status hidden" id="password-status" role="status"></div>
 </section>
 <section class="card hidden" id="dashboard">
 <div class="top"><div><div class="eyebrow" style="margin-top:0">Painel administrativo</div><h1>Configurações</h1></div><button class="secondary" id="sign-out">SAIR</button></div>
@@ -48,8 +59,42 @@ if(!window.supabase || !window.supabase.createClient){
  throw new Error('Biblioteca Supabase não carregada');
 }
 let supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-function show(id){['login','dashboard'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function show(id){['login','dashboard','new-password'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function message(text,kind=''){const el=$('save-status');el.textContent=text;el.className='status '+kind}
+$('forgot-password').addEventListener('click',async()=>{
+ const email=$('login-email').value.trim();
+ const status=$('recovery-status');
+ status.className='status';
+ if(!email){status.textContent='Digite primeiro o Gmail cadastrado na conta administrativa.';return}
+ const button=$('forgot-password');button.disabled=true;button.textContent='ENVIANDO...';
+ try{
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo});
+  if(error){status.className='status error';status.textContent='Não foi possível enviar o e-mail. Confira o endereço e as configurações de URL de recuperação do Supabase.';}
+  else{status.className='status ok';status.textContent='Se o endereço estiver cadastrado, o e-mail de recuperação será enviado. Confira a caixa de entrada e o spam.';}
+ }catch(e){status.className='status error';status.textContent='Falha de conexão. Tente novamente.';}
+ finally{button.disabled=false;button.textContent='ESQUECI MINHA SENHA';}
+});
+$('save-new-password').addEventListener('click',async()=>{
+ const password=$('new-password-value').value;
+ const confirm=$('confirm-password-value').value;
+ const status=$('password-status');
+ status.className='status';
+ if(password.length<8){status.textContent='Use uma senha com pelo menos 8 caracteres.';return}
+ if(password!==confirm){status.className='status error';status.textContent='As senhas não coincidem.';return}
+ const button=$('save-new-password');button.disabled=true;button.textContent='SALVANDO...';
+ try{
+  const {error}=await supabase.auth.updateUser({password});
+  if(error){status.className='status error';status.textContent='Não foi possível atualizar a senha. Abra novamente o link mais recente recebido por e-mail.';return}
+  status.className='status ok';status.textContent='Senha atualizada. Agora você pode entrar com a nova senha.';
+  $('new-password-value').value='';$('confirm-password-value').value='';
+  await supabase.auth.signOut();show('login');
+ }catch(e){status.className='status error';status.textContent='Falha de conexão ao atualizar a senha.';}
+ finally{button.disabled=false;button.textContent='SALVAR NOVA SENHA';}
+});
+supabase.auth.onAuthStateChange((event)=>{
+ if(event==='PASSWORD_RECOVERY') show('new-password');
+});
 $('sign-in').addEventListener('click',async()=>{
  const button=$('sign-in');button.disabled=true;button.textContent='VERIFICANDO...';
  try{
