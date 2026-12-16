@@ -47,10 +47,10 @@
 const SUPABASE_URL="https://xlazpgwsxilrjtvohyij.supabase.co";
 const SUPABASE_KEY="sb_publishable_i5dism7cXa4dAj2G0vEhwQ_IhK8nnK3";
 const params=new URLSearchParams(location.search);
+const $=id=>document.getElementById(id);
 const product=(params.get('produto')||'Guia completo RAU7S').trim().slice(0,160);
 $('product-name').textContent=product||'Guia completo RAU7S';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);
 let currentPix='';
 let currentOrder=null;
 function money(cents){return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100)}
