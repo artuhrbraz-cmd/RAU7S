@@ -1,220 +1,164 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#08090d">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090d">
 <title>Painel administrativo | RAU7S</title>
-<meta name="rau7s-admin-build" content="2026-12-16-diagnostico-1">
 <style>
 :root{--bg:#08090d;--panel:#141a23;--line:#ffffff20;--muted:#aab2bf;--green:#00e968;--cyan:#56d9e6;--red:#ff6878}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#10352a 0,transparent 42%),var(--bg);color:#f7f8fb;font-family:Arial,sans-serif;padding:24px}.wrap{width:min(680px,100%);margin:40px auto}.brand{font-weight:950;letter-spacing:4px;color:var(--green);font-size:15px}.card{margin-top:22px;padding:28px;border:1px solid var(--line);border-radius:13px;background:#111720ed;box-shadow:0 25px 80px #0008}h1{font-size:clamp(28px,6vw,38px);margin:10px 0}p{color:var(--muted);font-size:14px;line-height:1.6}.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-top:28px}label{display:block;font-size:12px;color:#dce2ea;margin:17px 0 7px}input{width:100%;padding:14px;border-radius:6px;border:1px solid #ffffff30;background:#090d13;color:white;font-size:15px}button,.link{display:inline-flex;justify-content:center;align-items:center;width:100%;padding:14px;border:0;border-radius:6px;background:var(--green);color:#031008;font-weight:900;letter-spacing:.4px;margin-top:18px;cursor:pointer;text-decoration:none;font-size:13px}button.secondary,.link.secondary{background:#ffffff12;color:white;border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}.hint,.status{margin-top:15px;padding:13px;border-radius:7px;background:#ffffff09;border:1px solid var(--line);font-size:12px;color:#c1c9d4;line-height:1.6}.status.error{border-color:#ff687855;color:#ffb4bd}.status.ok{border-color:#00e96855;color:#a9ffd0}.hidden{display:none!important}.price{padding:15px;background:#00e9680d;border:1px solid #00e96855;border-radius:8px;margin:18px 0}.price strong{font-size:25px;color:var(--green)}.top{display:flex;justify-content:space-between;gap:12px;align-items:center}.top button{width:auto;margin:0;padding:10px 13px}.small{font-size:11px;color:var(--muted)}@media(max-width:480px){body{padding:16px}.wrap{margin:20px auto}.card{padding:21px}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#10352a 0,transparent 42%),var(--bg);color:#f7f8fb;font-family:Arial,sans-serif;padding:22px}.wrap{width:min(1080px,100%);margin:28px auto}.brand{font-weight:950;letter-spacing:4px;color:var(--green);font-size:15px}.card{margin-top:18px;padding:23px;border:1px solid var(--line);border-radius:12px;background:#111720ed;box-shadow:0 18px 60px #0006}h1{font-size:clamp(26px,5vw,36px);margin:10px 0}h2{font-size:19px;margin:0 0 14px}p{color:var(--muted);font-size:14px;line-height:1.6}.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin:8px 0 13px}label{display:block;font-size:12px;color:#dce2ea;margin:13px 0 6px}input,textarea,select{width:100%;padding:12px;border-radius:6px;border:1px solid #ffffff30;background:#090d13;color:white;font:inherit;font-size:14px}textarea{min-height:85px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn,button{display:inline-flex;justify-content:center;align-items:center;padding:12px 16px;border:0;border-radius:6px;background:var(--green);color:#031008;font-weight:900;letter-spacing:.3px;cursor:pointer;font-size:12px}.btn.secondary,button.secondary{background:#ffffff12;color:white;border:1px solid var(--line)}button.danger{background:#6b202b;color:#fff}.wide{width:100%;margin-top:15px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.status,.hint{margin-top:13px;padding:12px;border-radius:7px;background:#ffffff09;border:1px solid var(--line);font-size:12px;color:#c1c9d4;line-height:1.6}.status.error{border-color:#ff687855;color:#ffb4bd}.status.ok{border-color:#00e96855;color:#a9ffd0}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button.active{background:var(--cyan);color:#041317}.tab-panel{display:none}.tab-panel.active{display:block}.item{padding:14px;margin:10px 0;border:1px solid var(--line);border-radius:8px;background:#090d13}.item-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted);font-size:12px}.pill{font-size:10px;padding:5px 8px;border-radius:20px;background:#ffffff14;color:#dce2ea}.checkrow{display:flex;align-items:center;gap:9px;margin-top:14px}.checkrow input{width:auto}.checkrow label{margin:0}.auth{width:min(480px,100%);margin:65px auto}.product-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.price{color:var(--green);font-weight:900}.hidden-section{display:none!important}
+@media(max-width:650px){body{padding:14px}.wrap{margin:12px auto}.card{padding:17px}.grid{grid-template-columns:1fr}.auth{margin:25px auto}.top button{flex:1}}
 </style>
 </head>
 <body>
 <main class="wrap">
 <div class="brand">RAU7S <span style="color:#fff">/ ADMIN</span></div>
+<section class="card auth" id="login-card">
+<div class="eyebrow">Acesso restrito</div><h1>Entrar no painel</h1>
+<p>Use a conta administrativa criada pelo responsável no Supabase. Não existe cadastro público de administradores.</p>
+<label for="email">E-mail administrativo</label><input id="email" type="email" autocomplete="username" placeholder="admin@exemplo.com">
+<label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" placeholder="Sua senha">
+<button id="login" class="wide">ENTRAR</button><button id="forgot" class="wide secondary">ESQUECI MINHA SENHA</button>
+<div id="login-status" class="status hidden" role="status"></div>
+</section>
 
-<section class="card" id="connection-check"><div class="eyebrow">Verificação de segurança</div><h1>Conectando ao sistema</h1><p id="connection-message">Consultando a configuração inicial no Supabase...</p><button id="retry-setup" type="button">TENTAR NOVAMENTE</button></section>
-<section class="card hidden" id="first-setup">
-<div class="eyebrow">Configuração única</div>
-<h1>Criar conta RAU7S</h1>
-<p>Esta é a configuração inicial do administrador. Depois da ativação, a criação de contas será bloqueada permanentemente.</p>
-<label for="setup-email">E-mail exclusivo do RAU7S</label><input id="setup-email" type="email" autocomplete="email" placeholder="seu-email@exemplo.com">
-<label for="setup-password">Nova senha (mínimo 14 caracteres)</label><input id="setup-password" type="password" autocomplete="new-password" minlength="14" placeholder="Crie uma senha forte">
-<label for="setup-password-confirm">Confirme a senha</label><input id="setup-password-confirm" type="password" autocomplete="new-password" minlength="14" placeholder="Digite novamente">
-<label for="setup-token">Código de configuração único</label><input id="setup-token" type="password" autocomplete="off" placeholder="Código configurado pelo responsável">
-<button id="create-admin" type="button">CRIAR CONTA RAU7S</button>
-<div class="status hidden" id="setup-status" role="status"></div>
+<section id="dashboard" class="hidden">
+<div class="card top"><div><div class="eyebrow">Área administrativa</div><h1>Gerenciar RAU7S</h1><p id="admin-email" class="muted"></p></div><button id="logout" class="secondary">SAIR</button></div>
+<nav class="tabs">
+<button class="active" data-tab="products">PRODUTOS</button><button data-tab="categories">CATEGORIAS</button><button data-tab="settings">PAGAMENTO</button><button data-tab="orders">PEDIDOS</button>
+</nav>
+
+<section class="card tab-panel active" id="tab-products">
+<div class="top"><div><div class="eyebrow">Catálogo</div><h2>Produtos digitais</h2></div><button id="new-product" class="secondary">NOVO PRODUTO</button></div>
+<div id="product-list" class="hint">Carregando produtos...</div>
+<div id="product-editor" class="item hidden">
+<h2 id="editor-title">Novo produto</h2><input id="product-id" type="hidden">
+<div class="grid"><div><label for="product-name">Nome</label><input id="product-name" maxlength="140"></div><div><label for="product-slug">Slug (URL)</label><input id="product-slug" maxlength="160"></div></div>
+<div class="grid"><div><label for="product-category">Categoria</label><select id="product-category"></select></div><div><label for="product-price">Preço (R$)</label><input id="product-price" inputmode="decimal" placeholder="20,00"></div></div>
+<label for="product-short">Descrição curta</label><input id="product-short" maxlength="220">
+<label for="product-description">Descrição completa</label><textarea id="product-description"></textarea>
+<label for="product-image">URL da imagem (opcional)</label><input id="product-image" type="url" placeholder="https://...">
+<div class="grid"><div class="checkrow"><input id="product-active" type="checkbox"><label for="product-active">Publicar na loja</label></div><div class="checkrow"><input id="product-featured" type="checkbox"><label for="product-featured">Destacar produto</label></div></div>
+<div class="product-actions"><button id="save-product">SALVAR PRODUTO</button><button id="cancel-product" class="secondary">CANCELAR</button></div><div id="product-status" class="status hidden"></div>
+</div>
 </section>
-<section class="card hidden" id="login">
-<div class="eyebrow">Acesso restrito</div>
-<h1>Entrar no painel</h1>
-<p>Use a conta administrativa criada no Supabase pelo responsável autorizado.</p>
-<label for="login-email">E-mail administrativo</label><input id="login-email" type="email" autocomplete="username" placeholder="admin@exemplo.com">
-<label for="login-password">Senha</label><input id="login-password" type="password" autocomplete="current-password" placeholder="Senha da conta">
-<button id="sign-in">ENTRAR</button>
-<button class="secondary" id="forgot-password" type="button">ESQUECI MINHA SENHA</button>
-<div class="status hidden" id="recovery-status" role="status"></div>
+
+<section class="card tab-panel" id="tab-categories"><div class="eyebrow">Organização</div><h2>Categorias cadastradas</h2><div id="category-list" class="hint">Carregando categorias...</div></section>
+
+<section class="card tab-panel" id="tab-settings">
+<div class="eyebrow">Checkout</div><h2>Dados de pagamento e atendimento</h2>
+<label for="price-cents">Preço padrão (R$)</label><input id="price-cents" inputmode="decimal" placeholder="20,00">
+<label for="pix">Chave Pix ou código copia e cola</label><textarea id="pix" placeholder="Informe somente os dados que o comprador deve usar para pagar."></textarea>
+<label for="whatsapp">WhatsApp de atendimento</label><input id="whatsapp" type="tel" placeholder="5585999999999">
+<label for="support-email">E-mail de suporte</label><input id="support-email" type="email" placeholder="contato@exemplo.com">
+<button id="save-settings" class="wide">SALVAR CONFIGURAÇÕES</button><div id="settings-status" class="status hidden"></div>
+<div class="hint">O Pix será público na página de compra. Nunca coloque senha bancária, código de autenticação ou chave secreta aqui. Confirme o crédito na conta antes de liberar qualquer material.</div>
 </section>
-<section class="card hidden" id="new-password">
-<div class="eyebrow">Recuperação de acesso</div>
-<h1>Nova senha</h1>
-<p>Defina uma nova senha para sua conta administrativa.</p>
-<label for="new-password-value">Nova senha</label><input id="new-password-value" type="password" autocomplete="new-password" minlength="8" placeholder="Pelo menos 8 caracteres">
-<label for="confirm-password-value">Confirme a nova senha</label><input id="confirm-password-value" type="password" autocomplete="new-password" minlength="8" placeholder="Digite novamente">
-<button id="save-new-password" type="button">SALVAR NOVA SENHA</button>
-<div class="status hidden" id="password-status" role="status"></div>
+
+<section class="card tab-panel" id="tab-orders"><div class="top"><div><div class="eyebrow">Vendas</div><h2>Pedidos recebidos</h2></div><button id="refresh-orders" class="secondary">ATUALIZAR</button></div><div id="orders-list" class="hint">Carregando pedidos...</div></section>
 </section>
-<section class="card hidden" id="dashboard">
-<div class="top"><div><div class="eyebrow" style="margin-top:0">Painel administrativo</div><h1>Configurações</h1></div><button class="secondary" id="sign-out">SAIR</button></div>
-<p>Atualize os dados que serão exibidos na etapa de compra.</p>
-<div class="price">Preço único da loja<br><strong>R$ 20,00</strong><div class="small">Valor fixo nesta primeira versão.</div></div>
-<label for="pix">Código Pix copia e cola / chave Pix</label><input id="pix" type="text" placeholder="Informe a chave ou código Pix">
-<label for="whatsapp">WhatsApp de atendimento</label><input id="whatsapp" type="tel" placeholder="Ex.: 5585999999999">
-<label for="support-email">E-mail para atualizações e suporte</label><input id="support-email" type="email" placeholder="contato@exemplo.com">
-<button id="save">SALVAR CONFIGURAÇÕES</button>
-<div class="status hidden" id="save-status" role="status"></div>
-<div class="hint">O Pix cadastrado poderá ser visto pelos compradores. Não coloque senhas, códigos de acesso ou informações bancárias privadas neste campo. Confirme o recebimento diretamente na conta antes de liberar qualquer material.</div>
-<div class="eyebrow">Pedidos recebidos</div>
-<div id="orders-list" class="hint">Carregando pedidos...</div>
-<button class="secondary" id="refresh-orders" type="button">ATUALIZAR PEDIDOS</button>
-</section>
-<a class="link secondary" href="index.html">← VOLTAR À LOJA</a>
+<a class="btn secondary wide" href="index.html">← VOLTAR À LOJA</a>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL='https://xlazpgwsxilrjtvohyij.supabase.co';
+const SUPABASE_KEY='sb_publishable_i5dism7cXa4dAj2G0vEhwQ_IhK8nnK3';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-const SUPABASE_URL="https://nabvdjbltdqxouhxgiri.supabase.co";
-const SUPABASE_KEY="sb_publishable_mo-snJgWT3VJTDBCkWCrPA_nZwsLt5Y";
-if(!window.supabase || !window.supabase.createClient){
- $('connection-message').textContent='A biblioteca de conexão do Supabase não carregou. Verifique a internet e recarregue a página.';
- $('connection-message').className='status error';
- throw new Error('Biblioteca Supabase não carregada');
-}
-let supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const SETUP_FUNCTION='rau7s-admin-setup';
-let setupState={completed:false,pending:false};
-async function checkInitialSetup(){
- show("connection-check");
- const info=$("connection-message");
- info.textContent="Consultando a configuração inicial no Supabase...";
+const money=value=>Number(value||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const cents=value=>Math.round(Number(String(value).replace(',','.'))*100);
+function status(id,text,type){const el=$(id);el.textContent=text;el.className='status '+type}
+function activateTab(name){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+name))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>activateTab(b.dataset.tab)));
+$('login').addEventListener('click',async()=>{
+ const button=$('login');button.disabled=true;button.textContent='VERIFICANDO...';
  try{
-  const {data,error}=await supabase.functions.invoke(SETUP_FUNCTION,{body:{action:'status'}});
-  if(error) throw error;
-  setupState=data||{completed:true,pending:false};
-  if(!setupState || typeof setupState.completed!=='boolean' || typeof setupState.pending!=='boolean') throw new Error('Resposta inesperada do servidor.');
-  $('connection-check').classList.add('hidden');
-  if(!setupState.completed && !setupState.pending) show('first-setup');
-  else show('login');
-  if(setupState.pending){
-   const note=document.createElement('div');note.className='status';note.textContent='A conta RAU7S já foi criada. Entre com o novo e-mail e a nova senha para concluir a ativação.';
-   $('login').append(note);
-  }
- }catch(e){
-  show('connection-check');
-  info.textContent='Falha ao consultar o Supabase: '+(e?.message||'erro de conexão')+'. Confira a internet e tente novamente. O formulário de criação ficará bloqueado até a verificação funcionar.';
- }
-}
-}
-$('create-admin').addEventListener('click',async()=>{
- const email=$('setup-email').value.trim();
- const password=$('setup-password').value;
- const confirm=$('setup-password-confirm').value;
- const setupToken=$('setup-token').value;
- const status=$('setup-status');
- status.className='status';
- if(!email || password.length<14 || password!==confirm || !setupToken){
-  status.className='status error';
-  status.textContent='Confira o e-mail, use uma senha com pelo menos 14 caracteres, confirme-a e informe o código de configuração.';
-  return;
- }
- const button=$('create-admin');button.disabled=true;button.textContent='CRIANDO CONTA...';
- try{
-  const {data,error}=await supabase.functions.invoke(SETUP_FUNCTION,{body:{action:'create',email,password,setupToken}});
-  if(error) throw error;
-  if(data?.error) throw new Error(data.error);
-  status.className='status ok';
-  status.textContent='Conta criada e e-mail confirmado. Saia desta tela e entre com os novos dados para concluir a ativação.';
-  setupState.pending=true;
-  $('setup-password').value='';$('setup-password-confirm').value='';$('setup-token').value='';
- }catch(e){
-  status.className='status error';
-  status.textContent=e?.message||'Não foi possível criar a conta. Verifique o código e tente novamente.';
- }finally{button.disabled=false;button.textContent='CRIAR CONTA RAU7S';}
-});
-function show(id){['connection-check','login','dashboard','new-password','first-setup'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
-$('retry-setup').addEventListener('click',checkInitialSetup);
-function message(text,kind=''){const el=$('save-status');el.textContent=text;el.className='status '+kind}
-$('forgot-password').addEventListener('click',async()=>{
- const email=$('login-email').value.trim();
- const status=$('recovery-status');
- status.className='status';
- if(!email){status.textContent='Digite primeiro o Gmail cadastrado na conta administrativa.';return}
- const button=$('forgot-password');button.disabled=true;button.textContent='ENVIANDO...';
- try{
-  const redirectTo=window.location.origin+window.location.pathname;
-  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo});
-  if(error){status.className='status error';status.textContent='Erro do Supabase: '+error.message+' (código: '+(error.status||'sem código')+').';}
-  else{status.className='status ok';status.textContent='Se o endereço estiver cadastrado, o e-mail de recuperação será enviado. Confira a caixa de entrada e o spam.';}
- }catch(e){status.className='status error';status.textContent='Falha ao solicitar recuperação: '+(e?.message||'erro de conexão')+'.';}
- finally{button.disabled=false;button.textContent='ESQUECI MINHA SENHA';}
-});
-$('save-new-password').addEventListener('click',async()=>{
- const password=$('new-password-value').value;
- const confirm=$('confirm-password-value').value;
- const status=$('password-status');
- status.className='status';
- if(password.length<8){status.textContent='Use uma senha com pelo menos 8 caracteres.';return}
- if(password!==confirm){status.className='status error';status.textContent='As senhas não coincidem.';return}
- const button=$('save-new-password');button.disabled=true;button.textContent='SALVANDO...';
- try{
-  const {error}=await supabase.auth.updateUser({password});
-  if(error){status.className='status error';status.textContent='Não foi possível atualizar a senha. Abra novamente o link mais recente recebido por e-mail.';return}
-  status.className='status ok';status.textContent='Senha atualizada. Agora você pode entrar com a nova senha.';
-  $('new-password-value').value='';$('confirm-password-value').value='';
-  await supabase.auth.signOut();show('login');
- }catch(e){status.className='status error';status.textContent='Falha de conexão ao atualizar a senha.';}
- finally{button.disabled=false;button.textContent='SALVAR NOVA SENHA';}
-});
-supabase.auth.onAuthStateChange((event)=>{
- if(event==='PASSWORD_RECOVERY') show('new-password');
-});
-$('sign-in').addEventListener('click',async()=>{
- const button=$('sign-in');button.disabled=true;button.textContent='VERIFICANDO...';
- try{
- const {data,error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});
- if(error){alert('Não foi possível entrar. Confira o e-mail e a senha da conta administrativa.');return}
- if(setupState.pending){
-  const {data:finalized,error:finalizeError}=await supabase.functions.invoke(SETUP_FUNCTION,{body:{action:'finalize'}});
-  if(finalizeError || finalized?.error){
-   await supabase.auth.signOut();
-   alert(finalized?.error||'Não foi possível concluir a ativação da conta RAU7S. Confirme o e-mail e tente novamente.');
-   return;
-  }
-  setupState={completed:true,pending:false};
- }
- const {data:admin,error:adminError}=await supabase.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
- if(adminError||!admin){await supabase.auth.signOut();alert('Esta conta não possui permissão administrativa na RAU7S.');return}
- await loadSettings();
- }catch(e){alert('Falha de conexão com o Supabase. Confira sua internet e tente novamente.');}
+  const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error)throw error;
+  const {data:member,error:memberError}=await db.from('rau7s_admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
+  if(memberError||!member){await db.auth.signOut();throw new Error('Esta conta ainda não foi autorizada como administradora. Peça ao responsável para concluir a configuração no Supabase.');}
+  $('login-card').classList.add('hidden');$('dashboard').classList.remove('hidden');$('admin-email').textContent=data.user.email||'Sessão administrativa';
+  await Promise.all([loadCategories(),loadProducts(),loadSettings(),loadOrders()]);
+ }catch(e){status('login-status',e.message||'Não foi possível entrar. Confira os dados e tente novamente.','error');$('login-status').classList.remove('hidden');}
  finally{button.disabled=false;button.textContent='ENTRAR';}
 });
-async function loadSettings(){
- const {data,error}=await supabase.from('rau7s_payment_settings').select('pix_code,whatsapp,support_email').eq('id',1).single();
- if(error){show('dashboard');message('Login realizado, mas não foi possível carregar as configurações. Verifique a tabela de configurações e as permissões administrativas.','error');return}
- $('pix').value=data.pix_code||'';$('whatsapp').value=data.whatsapp||'';$('support-email').value=data.support_email||'';show('dashboard');message('Configurações carregadas.','ok');await loadOrders();
+$('forgot').addEventListener('click',async()=>{
+ const email=$('email').value.trim();if(!email){status('login-status','Digite o e-mail da conta administrativa antes de pedir a recuperação.','error');$('login-status').classList.remove('hidden');return}
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ if(error){status('login-status','Não foi possível solicitar a recuperação: '+error.message,'error');}
+ else{status('login-status','Se o e-mail estiver cadastrado, o link de recuperação será enviado. Confira também o spam.','ok');}
+ $('login-status').classList.remove('hidden');
+});
+db.auth.onAuthStateChange(async(event)=>{
+ if(event==='PASSWORD_RECOVERY'){
+  const next=prompt('Digite a nova senha (mínimo 12 caracteres):');
+  if(next&&next.length>=12){const {error}=await db.auth.updateUser({password:next});alert(error?'Não foi possível atualizar a senha.':'Senha atualizada. Entre novamente.');await db.auth.signOut();}
+ }
+});
+$('logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
+
+let categories=[];
+async function loadCategories(){
+ const {data,error}=await db.from('rau7s_categories').select('id,name,slug,is_active,sort_order').order('sort_order');
+ if(error)throw error;categories=data||[];
+ $('product-category').replaceChildren();
+ categories.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;$('product-category').append(o)});
+ $('category-list').replaceChildren();
+ categories.forEach(c=>{const el=document.createElement('div');el.className='item';const h=document.createElement('strong');h.textContent=c.name;const p=document.createElement('div');p.className='muted';p.textContent=c.slug+' • '+(c.is_active?'Ativa':'Oculta');el.append(h,p);$('category-list').append(el)});
 }
-$('save').addEventListener('click',async()=>{
- const {data:{user}}=await supabase.auth.getUser();
- if(!user){show('login');return}
- const payload={id:1,pix_code:$('pix').value.trim(),whatsapp:$('whatsapp').value.trim(),support_email:$('support-email').value.trim(),updated_at:new Date().toISOString()};
- const {error}=await supabase.from('rau7s_payment_settings').upsert(payload);
- if(error){message('Não foi possível salvar. Verifique as políticas de segurança e a conta autorizada no SQL.','error');return}
- message('Configurações salvas no banco de dados.','ok');
+async function loadProducts(){
+ const {data,error}=await db.from('rau7s_products').select('id,name,slug,price,is_active,is_featured,category_id,short_description,description,image_url').order('sort_order').order('created_at',{ascending:false});
+ if(error){$('product-list').textContent='Erro ao carregar produtos: '+error.message;return}
+ $('product-list').replaceChildren();
+ if(!data?.length){$('product-list').textContent='Nenhum produto cadastrado.';return}
+ data.forEach(p=>{
+  const el=document.createElement('div');el.className='item';
+  const top=document.createElement('div');top.className='item-top';
+  const title=document.createElement('strong');title.textContent=p.name;
+  const badge=document.createElement('span');badge.className='pill';badge.textContent=p.is_active?'PUBLICADO':'RASCUNHO';top.append(title,badge);
+  const detail=document.createElement('div');detail.className='muted';detail.textContent=money(p.price)+' • '+p.slug;
+  const actions=document.createElement('div');actions.className='product-actions';
+  const edit=document.createElement('button');edit.textContent='EDITAR';edit.className='secondary';edit.addEventListener('click',()=>editProduct(p));
+  const toggle=document.createElement('button');toggle.textContent=p.is_active?'DESPUBLICAR':'PUBLICAR';toggle.className='secondary';toggle.addEventListener('click',async()=>{const {error}=await db.from('rau7s_products').update({is_active:!p.is_active,updated_at:new Date().toISOString()}).eq('id',p.id);if(error)alert('Erro: '+error.message);else await loadProducts()});
+  actions.append(edit,toggle);el.append(top,detail);if(p.short_description){const desc=document.createElement('p');desc.textContent=p.short_description;el.append(desc)}el.append(actions);$('product-list').append(el);
+ });
+}
+function slugify(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+$('product-name').addEventListener('input',()=>{if(!$('product-id').value)$('product-slug').value=slugify($('product-name').value)});
+function clearEditor(){['product-id','product-name','product-slug','product-short','product-description','product-image','product-price'].forEach(id=>$(id).value='');$('product-active').checked=false;$('product-featured').checked=false;$('product-editor').classList.add('hidden');$('product-status').classList.add('hidden')}
+function editProduct(p){$('product-id').value=p.id;$('product-name').value=p.name;$('product-slug').value=p.slug;$('product-short').value=p.short_description||'';$('product-description').value=p.description||'';$('product-image').value=p.image_url||'';$('product-price').value=String(p.price).replace('.',',');$('product-category').value=p.category_id||'';$('product-active').checked=p.is_active;$('product-featured').checked=p.is_featured;$('editor-title').textContent='Editar produto';$('product-editor').classList.remove('hidden');$('product-editor').scrollIntoView({behavior:'smooth',block:'center'})}
+$('new-product').addEventListener('click',()=>{clearEditor();$('editor-title').textContent='Novo produto';$('product-editor').classList.remove('hidden')});
+$('cancel-product').addEventListener('click',clearEditor);
+$('save-product').addEventListener('click',async()=>{
+ const name=$('product-name').value.trim(),slug=slugify($('product-slug').value.trim());
+ const price=cents($('product-price').value);
+ if(!name||!slug||!Number.isFinite(price)||price<0){status('product-status','Preencha nome, slug e preço válido.','error');$('product-status').classList.remove('hidden');return}
+ const payload={name,slug,category_id:$('product-category').value||null,price:price/100,short_description:$('product-short').value.trim(),description:$('product-description').value.trim(),image_url:$('product-image').value.trim()||null,is_active:$('product-active').checked,is_featured:$('product-featured').checked,updated_at:new Date().toISOString()};
+ const id=$('product-id').value;const result=id?await db.from('rau7s_products').update(payload).eq('id',id):await db.from('rau7s_products').insert(payload);
+ if(result.error){status('product-status','Não foi possível salvar: '+result.error.message,'error');$('product-status').classList.remove('hidden');return}
+ status('product-status','Produto salvo.','ok');$('product-status').classList.remove('hidden');await loadProducts();setTimeout(clearEditor,700);
+});
+async function loadSettings(){
+ const {data,error}=await db.from('rau7s_payment_settings').select('price_cents,pix_code,whatsapp,support_email').eq('id',1).single();
+ if(error)throw error;$('price-cents').value=(data.price_cents/100).toFixed(2).replace('.',',');$('pix').value=data.pix_code||'';$('whatsapp').value=data.whatsapp||'';$('support-email').value=data.support_email||'';
+}
+$('save-settings').addEventListener('click',async()=>{
+ const price=cents($('price-cents').value);if(!Number.isFinite(price)||price<0){status('settings-status','Informe um preço válido.','error');$('settings-status').classList.remove('hidden');return}
+ const {error}=await db.from('rau7s_payment_settings').update({price_cents:price,pix_code:$('pix').value.trim(),whatsapp:$('whatsapp').value.trim(),support_email:$('support-email').value.trim(),updated_at:new Date().toISOString()}).eq('id',1);
+ status('settings-status',error?'Falha ao salvar: '+error.message:'Configurações salvas.',''+(error?'error':'ok'));$('settings-status').classList.remove('hidden');
 });
 async function loadOrders(){
- const list=$('orders-list');list.textContent='Carregando pedidos...';
- const {data,error}=await supabase.from('rau7s_orders').select('id,customer_name,customer_email,product_name,amount_cents,status,created_at').order('created_at',{ascending:false}).limit(50);
- if(error){list.textContent='Não foi possível carregar os pedidos. Confira as permissões da tabela de pedidos.';return}
- list.replaceChildren();
- if(!data.length){list.textContent='Nenhum pedido recebido ainda.';return}
- for(const order of data){
-  const card=document.createElement('div');card.style.cssText='padding:13px;margin:10px 0;border:1px solid #ffffff20;border-radius:7px;background:#090d13';
-  const name=document.createElement('strong');name.textContent=order.customer_name+' • '+order.product_name;card.append(name);
-  const detail=document.createElement('div');detail.className='small';detail.style.marginTop='7px';detail.textContent=order.customer_email+' | R$ '+(order.amount_cents/100).toFixed(2).replace('.',',')+' | '+new Date(order.created_at).toLocaleString('pt-BR');card.append(detail);
-  const controls=document.createElement('div');controls.style.cssText='display:flex;gap:8px;align-items:center;margin-top:10px';
-  const status=document.createElement('select');status.style.cssText='flex:1;min-width:0;padding:10px;background:#141a23;color:white;border:1px solid #ffffff30;border-radius:5px';
-  [['pending','Aguardando Pix'],['paid','Pago confirmado'],['delivered','Material enviado'],['cancelled','Cancelado']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;status.append(option)});
-  status.value=order.status;
-  const save=document.createElement('button');save.type='button';save.textContent='ATUALIZAR';save.style.cssText='width:auto;margin:0;padding:10px';
-  save.addEventListener('click',async()=>{save.disabled=true;const {error:updateError}=await supabase.from('rau7s_orders').update({status:status.value}).eq('id',order.id);save.disabled=false;if(updateError){alert('Não foi possível atualizar o pedido.');return}save.textContent='SALVO';});
-  controls.append(status,save);card.append(controls);list.append(card);
- }
+ const {data,error}=await db.from('rau7s_orders').select('id,customer_name,customer_email,product_name,amount_cents,status,created_at').order('created_at',{ascending:false}).limit(100);
+ const list=$('orders-list');list.replaceChildren();if(error){list.textContent='Erro ao carregar pedidos: '+error.message;return}
+ if(!data?.length){list.textContent='Nenhum pedido registrado.';return}
+ data.forEach(o=>{
+  const el=document.createElement('div');el.className='item';const title=document.createElement('strong');title.textContent=o.customer_name+' • '+o.product_name;
+  const info=document.createElement('div');info.className='muted';info.textContent=o.customer_email+' • '+money(o.amount_cents/100)+' • '+new Date(o.created_at).toLocaleString('pt-BR');
+  const controls=document.createElement('div');controls.className='product-actions';const select=document.createElement('select');
+  [['pending','Aguardando Pix'],['paid','Pago confirmado'],['delivered','Material enviado'],['cancelled','Cancelado']].forEach(([v,l])=>{const op=document.createElement('option');op.value=v;op.textContent=l;select.append(op)});select.value=o.status;
+  const save=document.createElement('button');save.textContent='ATUALIZAR STATUS';save.addEventListener('click',async()=>{save.disabled=true;const {error}=await db.from('rau7s_orders').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',o.id);save.disabled=false;if(error)alert('Erro ao atualizar: '+error.message);else{save.textContent='SALVO';await loadOrders()}});
+  controls.append(select,save);el.append(title,info,controls);list.append(el);
+ });
 }
 $('refresh-orders').addEventListener('click',loadOrders);
-$('sign-out').addEventListener('click',async()=>{await supabase.auth.signOut();show('login')});
-checkInitialSetup();
 </script>
-</body>
-</html>
+</body></html>
