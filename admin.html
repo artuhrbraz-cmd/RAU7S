@@ -340,7 +340,7 @@ button:focus-visible,.btn:focus-visible,.mini-btn:focus-visible,.action-link:foc
  const isLocalPage=url=>{
   if(url.origin!==location.origin)return false;
   const path=url.pathname;
-  return /\/RAU7S\/(?:index\.html|cadastro\.html)?$/.test(path);
+  return /\/RAU7S\/(?:index\.html|cadastro\.html|admin\.html)?$/.test(path);
  };
  async function navigate(url,addHistory=true){
   try{
