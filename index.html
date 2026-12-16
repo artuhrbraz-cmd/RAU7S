@@ -40,7 +40,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:#858b98;font-size:1
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="dialog"><div class="kicker">RAU7S • Catálogo</div><h2 id="modal-title">Detalhes do conteúdo</h2><p>Estamos preparando as informações deste material. Em breve você encontrará aqui a descrição completa, o preço e a opção de compra.</p><button class="btn btn-red" id="close">FECHAR</button></div></div>
 <script>
 const modal=document.getElementById('modal');
-document.querySelectorAll('[data-product]').forEach(button=>button.addEventListener('click',()=>{document.getElementById('modal-title').textContent=button.dataset.product;modal.classList.add('open')}));
+document.querySelectorAll('[data-product]').forEach(button=>button.addEventListener('click',()=>{document.getElementById('modal-title').textContent=button.dataset.product;modal.querySelector('.dialog p').textContent='Estamos preparando as informações deste material. Em breve você encontrará aqui a descrição completa, o preço e a opção de compra.';modal.classList.add('open')}));
 function closeModal(){modal.classList.remove('open')}
 document.getElementById('close').addEventListener('click',closeModal);
 document.getElementById('show-preview').addEventListener('click',()=>{document.getElementById('modal-title').textContent='Prévia demonstrativa RAU7S';modal.querySelector('.dialog p').textContent='Esta é uma demonstração visual da experiência dos materiais RAU7S. A prévia com páginas e conteúdo reais será adicionada assim que definirmos o primeiro produto.';modal.classList.add('open')});
