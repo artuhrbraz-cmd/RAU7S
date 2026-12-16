@@ -289,7 +289,7 @@ button:focus-visible,.btn:focus-visible,.mini-btn:focus-visible,.action-link:foc
     if(oldScript.src){
      await new Promise(resolve=>{fresh.onload=resolve;fresh.onerror=resolve;oldScript.replaceWith(fresh)});
     }else{
-     fresh.textContent='(function(){\\n'+oldScript.textContent+'\\n})();';
+     fresh.textContent='(function(){\n'+oldScript.textContent+'\n})();';
      oldScript.replaceWith(fresh);
     }
    }
