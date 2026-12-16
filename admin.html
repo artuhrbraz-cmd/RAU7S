@@ -147,12 +147,12 @@ $('save-settings').addEventListener('click',async()=>{
  status('settings-status',error?'Falha ao salvar: '+error.message:'Configurações salvas.',''+(error?'error':'ok'));$('settings-status').classList.remove('hidden');
 });
 async function loadOrders(){
- const {data,error}=await db.from('rau7s_orders').select('id,customer_name,customer_email,product_name,amount_cents,status,created_at').order('created_at',{ascending:false}).limit(100);
+ const {data,error}=await db.from('rau7s_orders').select('id,customer_name,customer_email,customer_phone,product_name,amount_cents,status,created_at').order('created_at',{ascending:false}).limit(100);
  const list=$('orders-list');list.replaceChildren();if(error){list.textContent='Erro ao carregar pedidos: '+error.message;return}
  if(!data?.length){list.textContent='Nenhum pedido registrado.';return}
  data.forEach(o=>{
   const el=document.createElement('div');el.className='item';const title=document.createElement('strong');title.textContent=o.customer_name+' • '+o.product_name;
-  const info=document.createElement('div');info.className='muted';info.textContent=o.customer_email+' • '+money(o.amount_cents/100)+' • '+new Date(o.created_at).toLocaleString('pt-BR');
+  const info=document.createElement('div');info.className='muted';info.textContent=o.customer_email+' • '+(o.customer_phone||'WhatsApp não informado')+' • '+money(o.amount_cents/100)+' • '+new Date(o.created_at).toLocaleString('pt-BR');
   const controls=document.createElement('div');controls.className='product-actions';const select=document.createElement('select');
   [['pending','Aguardando Pix'],['paid','Pago confirmado'],['delivered','Material enviado'],['cancelled','Cancelado']].forEach(([v,l])=>{const op=document.createElement('option');op.value=v;op.textContent=l;select.append(op)});select.value=o.status;
   const save=document.createElement('button');save.textContent='ATUALIZAR STATUS';save.addEventListener('click',async()=>{save.disabled=true;const {error}=await db.from('rau7s_orders').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',o.id);save.disabled=false;if(error)alert('Erro ao atualizar: '+error.message);else{save.textContent='SALVO';await loadOrders()}});
