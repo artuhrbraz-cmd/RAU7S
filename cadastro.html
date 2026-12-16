@@ -142,5 +142,93 @@ loadPayment();
  start();
 })();
 </script>
+
+<style id="rau7s-interactions">
+button,.btn,.mini-btn,.action-link,a[role="button"]{
+ transition:transform .18s ease,box-shadow .22s ease,filter .22s ease,border-color .22s ease,background-color .22s ease;
+ transform:translateZ(0);
+}
+button:hover,.btn:hover,.mini-btn:hover,.action-link:hover,a[role="button"]:hover{
+ transform:translateY(-2px);
+ filter:brightness(1.12);
+ box-shadow:0 5px 18px #56d9e633;
+}
+button:active,.btn:active,.mini-btn:active,.action-link:active,a[role="button"]:active{
+ transform:scale(.975);
+ filter:brightness(1.2);
+}
+button:focus-visible,.btn:focus-visible,.mini-btn:focus-visible,.action-link:focus-visible,a:focus-visible{
+ outline:2px solid #56d9e6;outline-offset:3px;
+}
+.product,.card,.item,.dialog{
+ transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.product:hover,.item:hover{transform:translateY(-3px);box-shadow:0 10px 28px #0005}
+#rau7s-sound-control{
+ position:fixed;left:18px;bottom:18px;z-index:10000;
+ display:flex;align-items:center;gap:8px;padding:10px 13px;
+ border:1px solid #56d9e688;border-radius:999px;
+ background:#101720ee;color:#f7f8fb;box-shadow:0 8px 28px #0008;
+ font:700 11px Arial,sans-serif;cursor:pointer;
+ transition:transform .18s ease,background .2s ease,border-color .2s ease;
+}
+#rau7s-sound-control:hover{transform:translateY(-2px);border-color:#56d9e6}
+#rau7s-sound-control .sound-dot{width:7px;height:7px;border-radius:50%;background:#56d9e6;box-shadow:0 0 9px #56d9e6}
+#rau7s-sound-control.off .sound-dot{background:#89919d;box-shadow:none}
+#rau7s-sound-control:focus-visible{outline:2px solid #f1cf58;outline-offset:3px}
+@media(max-width:520px){#rau7s-sound-control{left:10px;bottom:12px;padding:9px 11px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){
+ button,.btn,.mini-btn,.action-link,a[role="button"],.product,.card,.item,.dialog,#rau7s-sound-control{
+  transition:none!important;animation:none!important;scroll-behavior:auto!important
+ }
+ button:hover,.btn:hover,.mini-btn:hover,.action-link:hover,.product:hover,.item:hover{transform:none}
+}
+</style>
+
+<button id="rau7s-sound-control" type="button" aria-pressed="true" aria-label="Desativar sons dos botões">
+ <span class="sound-dot"></span><span id="rau7s-sound-label">SONS: ON</span>
+</button>
+<script id="rau7s-interaction-script">
+(()=>{
+ const toggle=document.getElementById('rau7s-sound-control');
+ const label=document.getElementById('rau7s-sound-label');
+ if(!toggle||!label)return;
+ let enabled=true,ctx=null;
+ try{const saved=localStorage.getItem('rau7s_ui_sounds');if(saved!==null)enabled=saved==='on'}catch(e){}
+ const paint=()=>{
+  toggle.classList.toggle('off',!enabled);
+  toggle.setAttribute('aria-pressed',String(enabled));
+  toggle.setAttribute('aria-label',enabled?'Desativar sons dos botões':'Ativar sons dos botões');
+  label.textContent=enabled?'SONS: ON':'SONS: OFF';
+ };
+ const tick=()=>{
+  if(!enabled)return;
+  try{
+   const AudioCtx=window.AudioContext||window.webkitAudioContext;
+   if(!AudioCtx)return;
+   if(!ctx)ctx=new AudioCtx();
+   if(ctx.state==='suspended')ctx.resume();
+   const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
+   osc.type='sine';osc.frequency.setValueAtTime(720,now);
+   osc.frequency.exponentialRampToValueAtTime(520,now+.055);
+   gain.gain.setValueAtTime(.0001,now);
+   gain.gain.exponentialRampToValueAtTime(.022,now+.008);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+.075);
+   osc.connect(gain);gain.connect(ctx.destination);
+   osc.start(now);osc.stop(now+.08);
+  }catch(e){}
+ };
+ toggle.addEventListener('click',()=>{
+  enabled=!enabled;
+  try{localStorage.setItem('rau7s_ui_sounds',enabled?'on':'off')}catch(e){}
+  paint();
+ });
+ document.addEventListener('click',event=>{
+  if(event.target.closest('#rau7s-sound-control,#rau7s-audio-control'))return;
+  if(event.target.closest('button,.btn,.mini-btn,.action-link,a[role="button"]'))tick();
+ },true);
+ paint();
+})();
+</script>
 </body>
 </html>
