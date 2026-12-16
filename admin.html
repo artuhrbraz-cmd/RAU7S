@@ -13,17 +13,6 @@
 <body>
 <main class="wrap">
 <div class="brand">RAU7S <span style="color:#fff">/ ADMIN</span></div>
-<section class="card" id="setup">
-<div class="eyebrow">Configuração inicial</div>
-<h1>Conecte o painel</h1>
-<p>Este painel usa Supabase para autenticação e armazenamento. Antes de entrar, configure o endereço do projeto e a chave pública (anon/publishable) abaixo. Nunca coloque uma chave secreta ou service_role nesta página.</p>
-<label for="project-url">URL do projeto Supabase</label>
-<input id="project-url" type="url" placeholder="https://SEU-PROJETO.supabase.co">
-<label for="anon-key">Chave pública (anon / publishable)</label>
-<input id="anon-key" type="text" placeholder="Cole aqui a chave pública do projeto">
-<button id="connect">CONECTAR PAINEL</button>
-<div class="hint">A conexão fica salva somente neste navegador. Para publicar a configuração no site, será necessário configurar também o cadastro e a loja.</div>
-</section>
 <section class="card hidden" id="login">
 <div class="eyebrow">Acesso restrito</div>
 <h1>Entrar no painel</h1>
@@ -49,8 +38,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
-let supabase=null;
-function show(id){['setup','login','dashboard'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+const SUPABASE_URL="https://nabvdjbltdqxouhxgiri.supabase.co";
+const SUPABASE_KEY="sb_publishable_mo-snJgWT3VJTDBCkWCrPA_nZwsLt5Y";
+let supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+function show(id){['login','dashboard'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function message(text,kind=''){const el=$('save-status');el.textContent=text;el.className='status '+kind}
 $('connect').addEventListener('click',async()=>{
  const url=$('project-url').value.trim(),key=$('anon-key').value.trim();
@@ -61,26 +52,27 @@ $('connect').addEventListener('click',async()=>{
 $('back-setup').addEventListener('click',()=>show('setup'));
 function restore(){const url=localStorage.getItem('rau7s_supabase_url'),key=localStorage.getItem('rau7s_supabase_anon');if(url&&key){$('project-url').value=url;$('anon-key').value=key;supabase=window.supabase.createClient(url,key);show('login')}}
 $('sign-in').addEventListener('click',async()=>{
- if(!supabase){alert('Conecte o projeto primeiro.');return}
  const {data,error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});
  if(error){alert('Não foi possível entrar. Confira o e-mail e a senha da conta administrativa.');return}
+ const {data:admin,error:adminError}=await supabase.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
+ if(adminError||!admin){await supabase.auth.signOut();alert('Esta conta não possui permissão administrativa na RAU7S.');return}
  await loadSettings();
 });
 async function loadSettings(){
- const {data,error}=await supabase.from('payment_settings').select('pix_code,whatsapp,support_email').eq('id',1).single();
- if(error){show('dashboard');message('Login realizado, mas não foi possível carregar as configurações. Confira se executou o arquivo supabase-setup.sql no projeto.','error');return}
+ const {data,error}=await supabase.from('rau7s_payment_settings').select('pix_code,whatsapp,support_email').eq('id',1).single();
+ if(error){show('dashboard');message('Login realizado, mas não foi possível carregar as configurações. Verifique a tabela de configurações e as permissões administrativas.','error');return}
  $('pix').value=data.pix_code||'';$('whatsapp').value=data.whatsapp||'';$('support-email').value=data.support_email||'';show('dashboard');message('Configurações carregadas.','ok');
 }
 $('save').addEventListener('click',async()=>{
  const {data:{user}}=await supabase.auth.getUser();
  if(!user){show('login');return}
  const payload={id:1,pix_code:$('pix').value.trim(),whatsapp:$('whatsapp').value.trim(),support_email:$('support-email').value.trim(),updated_at:new Date().toISOString()};
- const {error}=await supabase.from('payment_settings').upsert(payload);
+ const {error}=await supabase.from('rau7s_payment_settings').upsert(payload);
  if(error){message('Não foi possível salvar. Verifique as políticas de segurança e a conta autorizada no SQL.','error');return}
  message('Configurações salvas no banco de dados.','ok');
 });
 $('sign-out').addEventListener('click',async()=>{await supabase.auth.signOut();show('login')});
-restore();
+show('login');
 </script>
 </body>
 </html>
