@@ -20,7 +20,6 @@
 <label for="login-email">E-mail administrativo</label><input id="login-email" type="email" autocomplete="username" placeholder="admin@exemplo.com">
 <label for="login-password">Senha</label><input id="login-password" type="password" autocomplete="current-password" placeholder="Senha da conta">
 <button id="sign-in">ENTRAR</button>
-<button class="secondary" id="back-setup">ALTERAR CONFIGURAÇÃO</button>
 </section>
 <section class="card hidden" id="dashboard">
 <div class="top"><div><div class="eyebrow" style="margin-top:0">Painel administrativo</div><h1>Configurações</h1></div><button class="secondary" id="sign-out">SAIR</button></div>
@@ -43,14 +42,6 @@ const SUPABASE_KEY="sb_publishable_mo-snJgWT3VJTDBCkWCrPA_nZwsLt5Y";
 let supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 function show(id){['login','dashboard'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function message(text,kind=''){const el=$('save-status');el.textContent=text;el.className='status '+kind}
-$('connect').addEventListener('click',async()=>{
- const url=$('project-url').value.trim(),key=$('anon-key').value.trim();
- if(!url.startsWith('https://')||!key){alert('Informe a URL e a chave pública do Supabase.');return}
- try{localStorage.setItem('rau7s_supabase_url',url);localStorage.setItem('rau7s_supabase_anon',key);supabase=window.supabase.createClient(url,key);show('login')}
- catch(e){alert('Não foi possível conectar. Confira os dados do projeto.')}
-});
-$('back-setup').addEventListener('click',()=>show('setup'));
-function restore(){const url=localStorage.getItem('rau7s_supabase_url'),key=localStorage.getItem('rau7s_supabase_anon');if(url&&key){$('project-url').value=url;$('anon-key').value=key;supabase=window.supabase.createClient(url,key);show('login')}}
 $('sign-in').addEventListener('click',async()=>{
  const {data,error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});
  if(error){alert('Não foi possível entrar. Confira o e-mail e a senha da conta administrativa.');return}
