@@ -70,9 +70,9 @@ $('forgot-password').addEventListener('click',async()=>{
  try{
   const redirectTo=window.location.origin+window.location.pathname;
   const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo});
-  if(error){status.className='status error';status.textContent='Não foi possível enviar o e-mail. Confira o endereço e as configurações de URL de recuperação do Supabase.';}
+  if(error){status.className='status error';status.textContent='Erro do Supabase: '+error.message+' (código: '+(error.status||'sem código')+').';}
   else{status.className='status ok';status.textContent='Se o endereço estiver cadastrado, o e-mail de recuperação será enviado. Confira a caixa de entrada e o spam.';}
- }catch(e){status.className='status error';status.textContent='Falha de conexão. Tente novamente.';}
+ }catch(e){status.className='status error';status.textContent='Falha ao solicitar recuperação: '+(e?.message||'erro de conexão')+'.';}
  finally{button.disabled=false;button.textContent='ESQUECI MINHA SENHA';}
 });
 $('save-new-password').addEventListener('click',async()=>{
