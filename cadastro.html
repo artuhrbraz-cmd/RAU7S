@@ -17,6 +17,16 @@
 <h1>Tá quase na mão.</h1>
 <p>Confira o material escolhido e os dados de pagamento cadastrados pela administração da RAU7S.</p>
 <div class="product"><small>SEU MATERIAL</small><strong id="product-name">Guia completo RAU7S</strong><div class="price" id="price">R$ 20,00</div></div>
+<form id="order-form" class="payment">
+<div class="tag">IDENTIFICAÇÃO DO PEDIDO</div>
+<h2>Onde podemos enviar seu material?</h2>
+<label for="customer-name" style="display:block;font-size:12px;margin:12px 0 7px">Seu nome</label>
+<input id="customer-name" name="customer-name" required maxlength="120" autocomplete="name" placeholder="Nome completo" style="width:100%;padding:13px;border-radius:6px;border:1px solid #ffffff30;background:#090d13;color:white">
+<label for="customer-email" style="display:block;font-size:12px;margin:12px 0 7px">Seu e-mail</label>
+<input id="customer-email" name="customer-email" type="email" required maxlength="254" autocomplete="email" placeholder="voce@exemplo.com" style="width:100%;padding:13px;border-radius:6px;border:1px solid #ffffff30;background:#090d13;color:white">
+<button type="submit" id="register-order" style="margin-top:14px">REGISTRAR PEDIDO E CONTINUAR</button>
+<p id="order-status" class="hidden" role="status" aria-live="polite"></p>
+</form>
 <section class="payment" id="payment-panel">
 <div class="tag">PAGAMENTO VIA PIX</div>
 <h2>Dados de pagamento</h2>
@@ -58,13 +68,34 @@ async function loadPayment(){
   }else{
    $('payment-loading').textContent='O Pix ainda não foi cadastrado pela administração. Volte mais tarde.';
   }
-  const digits=(data.whatsapp||'').replace(/\D/g,'');
-  if(digits){$('whatsapp-link').href='https://wa.me/'+digits+'?text='+encodeURIComponent('Olá! Já realizei o pagamento do material '+(product||'RAU7S')+' no valor de R$ 20,00. Vou enviar o comprovante por aqui para conferência. Aguardo a confirmação antes da liberação.');$('whatsapp-link').classList.remove('hidden')}
+  window.rau7sWhatsappDigits=(data.whatsapp||'').replace(/\D/g,'');
   if(data.support_email){$('email-link').href='mailto:'+data.support_email+'?subject='+encodeURIComponent('Informações sobre material RAU7S');$('email-link').classList.remove('hidden')}
  }catch(e){
   $('payment-loading').textContent='Não foi possível carregar as configurações agora. Tente novamente mais tarde.';
  }
 }
+$('order-form').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const button=$('register-order');const status=$('order-status');
+ const customerName=$('customer-name').value.trim();const customerEmail=$('customer-email').value.trim();
+ if(!customerName||!customerEmail){status.textContent='Preencha seu nome e e-mail.';status.classList.remove('hidden');return}
+ if((product||'Guia completo RAU7S').length>120){status.textContent='Nome do material inválido. Volte à loja e escolha novamente.';status.classList.remove('hidden');return}
+ button.disabled=true;button.textContent='REGISTRANDO...';
+ try{
+  const {error}=await client.from('rau7s_orders').insert({customer_name:customerName,customer_email:customerEmail,product_name:product||'Guia completo RAU7S',amount_cents:2000,status:'pending'});
+  if(error)throw error;
+  status.textContent='Pedido registrado. Agora faça o Pix e envie o comprovante pelo WhatsApp. A entrega só acontece após a confirmação do recebimento.';
+  status.classList.remove('hidden');
+  if(window.rau7sWhatsappDigits){
+   $('whatsapp-link').href='https://wa.me/'+window.rau7sWhatsappDigits+'?text='+encodeURIComponent('Olá! Registrei o pedido do material '+(product||'Guia completo RAU7S')+' no valor de R$ 20,00. Meu e-mail é '+customerEmail+'. Vou enviar o comprovante para conferência. Aguardo a confirmação.');
+   $('whatsapp-link').classList.remove('hidden');
+  }
+  button.textContent='PEDIDO REGISTRADO';
+ }catch(error){
+  status.textContent='Não foi possível registrar o pedido. Confira sua conexão e tente novamente.';
+  status.classList.remove('hidden');button.disabled=false;button.textContent='TENTAR NOVAMENTE';
+ }
+});
 loadPayment();
 </script>
 </body>
