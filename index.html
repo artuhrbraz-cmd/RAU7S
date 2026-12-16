@@ -98,7 +98,7 @@ loadRau7sCatalog();
 <button id="rau7s-audio-control" type="button" aria-label="Ativar música de fundo">
  <span class="audio-dot"></span><span id="rau7s-audio-label">ATIVAR MÚSICA</span>
 </button>
-<script>
+<script id="rau7s-audio-player-script">
 (()=>{
  const audio=document.getElementById('rau7s-background-audio');
  const button=document.getElementById('rau7s-audio-control');
@@ -257,7 +257,7 @@ button:focus-visible,.btn:focus-visible,.mini-btn:focus-visible,.action-link:foc
  if(window.__rau7sRouterInstalled)return;
  window.__rau7sRouterInstalled=true;
  const persistentSelectors=[
-  '#rau7s-background-audio','#rau7s-audio-control','#rau7s-audio-styles',
+  '#rau7s-background-audio','#rau7s-audio-control','#rau7s-audio-styles','#rau7s-audio-player-script',
   '#rau7s-sound-control','#rau7s-interactions','#rau7s-interaction-script',
   '#rau7s-persistent-navigation'
  ];
@@ -289,7 +289,7 @@ button:focus-visible,.btn:focus-visible,.mini-btn:focus-visible,.action-link:foc
    });
    document.body.replaceChildren(...incoming);
    keep.forEach(node=>document.body.append(node));
-   const scripts=[...document.body.querySelectorAll('script')].filter(s=>!s.matches('#rau7s-interaction-script,#rau7s-persistent-navigation'));
+   const scripts=[...document.body.querySelectorAll('script')].filter(s=>!s.matches('#rau7s-interaction-script,#rau7s-persistent-navigation,#rau7s-audio-player-script'));
    for(const oldScript of scripts){
     const fresh=document.createElement('script');
     [...oldScript.attributes].forEach(a=>fresh.setAttribute(a.name,a.value));
