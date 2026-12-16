@@ -31,6 +31,9 @@
 <button id="save">SALVAR CONFIGURAÇÕES</button>
 <div class="status hidden" id="save-status" role="status"></div>
 <div class="hint">O Pix cadastrado poderá ser visto pelos compradores. Não coloque senhas, códigos de acesso ou informações bancárias privadas neste campo. Confirme o recebimento diretamente na conta antes de liberar qualquer material.</div>
+<div class="eyebrow">Pedidos recebidos</div>
+<div id="orders-list" class="hint">Carregando pedidos...</div>
+<button class="secondary" id="refresh-orders" type="button">ATUALIZAR PEDIDOS</button>
 </section>
 <a class="link secondary" href="index.html">← VOLTAR À LOJA</a>
 </main>
@@ -56,7 +59,7 @@ $('sign-in').addEventListener('click',async()=>{
 async function loadSettings(){
  const {data,error}=await supabase.from('rau7s_payment_settings').select('pix_code,whatsapp,support_email').eq('id',1).single();
  if(error){show('dashboard');message('Login realizado, mas não foi possível carregar as configurações. Verifique a tabela de configurações e as permissões administrativas.','error');return}
- $('pix').value=data.pix_code||'';$('whatsapp').value=data.whatsapp||'';$('support-email').value=data.support_email||'';show('dashboard');message('Configurações carregadas.','ok');
+ $('pix').value=data.pix_code||'';$('whatsapp').value=data.whatsapp||'';$('support-email').value=data.support_email||'';show('dashboard');message('Configurações carregadas.','ok');await loadOrders();
 }
 $('save').addEventListener('click',async()=>{
  const {data:{user}}=await supabase.auth.getUser();
@@ -66,6 +69,26 @@ $('save').addEventListener('click',async()=>{
  if(error){message('Não foi possível salvar. Verifique as políticas de segurança e a conta autorizada no SQL.','error');return}
  message('Configurações salvas no banco de dados.','ok');
 });
+async function loadOrders(){
+ const list=$('orders-list');list.textContent='Carregando pedidos...';
+ const {data,error}=await supabase.from('rau7s_orders').select('id,customer_name,customer_email,product_name,amount_cents,status,created_at').order('created_at',{ascending:false}).limit(50);
+ if(error){list.textContent='Não foi possível carregar os pedidos. Confira as permissões da tabela de pedidos.';return}
+ list.replaceChildren();
+ if(!data.length){list.textContent='Nenhum pedido recebido ainda.';return}
+ for(const order of data){
+  const card=document.createElement('div');card.style.cssText='padding:13px;margin:10px 0;border:1px solid #ffffff20;border-radius:7px;background:#090d13';
+  const name=document.createElement('strong');name.textContent=order.customer_name+' • '+order.product_name;card.append(name);
+  const detail=document.createElement('div');detail.className='small';detail.style.marginTop='7px';detail.textContent=order.customer_email+' | R$ '+(order.amount_cents/100).toFixed(2).replace('.',',')+' | '+new Date(order.created_at).toLocaleString('pt-BR');card.append(detail);
+  const controls=document.createElement('div');controls.style.cssText='display:flex;gap:8px;align-items:center;margin-top:10px';
+  const status=document.createElement('select');status.style.cssText='flex:1;min-width:0;padding:10px;background:#141a23;color:white;border:1px solid #ffffff30;border-radius:5px';
+  [['pending','Aguardando Pix'],['paid','Pago confirmado'],['delivered','Material enviado'],['cancelled','Cancelado']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;status.append(option)});
+  status.value=order.status;
+  const save=document.createElement('button');save.type='button';save.textContent='ATUALIZAR';save.style.cssText='width:auto;margin:0;padding:10px';
+  save.addEventListener('click',async()=>{save.disabled=true;const {error:updateError}=await supabase.from('rau7s_orders').update({status:status.value}).eq('id',order.id);save.disabled=false;if(updateError){alert('Não foi possível atualizar o pedido.');return}save.textContent='SALVO';});
+  controls.append(status,save);card.append(controls);list.append(card);
+ }
+}
+$('refresh-orders').addEventListener('click',loadOrders);
 $('sign-out').addEventListener('click',async()=>{await supabase.auth.signOut();show('login')});
 show('login');
 </script>
