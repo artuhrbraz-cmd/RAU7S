@@ -47,7 +47,6 @@ a{display:block;margin-top:18px;text-align:center;color:#c7d0dc;font-size:13px}
 const SUPABASE_URL = 'https://xlazpgwsxilrjtvohyij.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_i5dism7cXa4dAj2G0vEhwQ_IhK8nnK3';
 const ADMIN_EMAIL = 'artuhrbraz@gmail.com';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const button = document.getElementById('setup');
 const statusBox = document.getElementById('status');
 
@@ -55,6 +54,16 @@ function showStatus(message, type) {
   statusBox.textContent = message;
   statusBox.className = 'status show ' + type;
 }
+
+// Evita que uma falha ao carregar a biblioteca deixe o botão aparentemente sem ação.
+if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+  showStatus('A página não conseguiu carregar o componente de conexão. Verifique a internet, atualize a página e tente novamente.', 'error');
+  button.disabled = true;
+  button.textContent = 'CONEXÃO INDISPONÍVEL';
+  throw new Error('Supabase JS não carregou.');
+}
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 button.addEventListener('click', async () => {
   const password = document.getElementById('password').value;
