@@ -59,7 +59,7 @@ async function loadPayment(){
    $('payment-loading').textContent='O Pix ainda não foi cadastrado pela administração. Volte mais tarde.';
   }
   const digits=(data.whatsapp||'').replace(/\D/g,'');
-  if(digits){$('whatsapp-link').href='https://wa.me/'+digits+'?text='+encodeURIComponent('Olá! Gostaria de tirar uma dúvida sobre o material '+(product||'RAU7S')+'.');$('whatsapp-link').classList.remove('hidden')}
+  if(digits){$('whatsapp-link').href='https://wa.me/'+digits+'?text='+encodeURIComponent('Olá! Já realizei o pagamento do material '+(product||'RAU7S')+' no valor de R$ 20,00. Vou enviar o comprovante por aqui para conferência. Aguardo a confirmação antes da liberação.');$('whatsapp-link').classList.remove('hidden')}
   if(data.support_email){$('email-link').href='mailto:'+data.support_email+'?subject='+encodeURIComponent('Informações sobre material RAU7S');$('email-link').classList.remove('hidden')}
  }catch(e){
   $('payment-loading').textContent='Não foi possível carregar as configurações agora. Tente novamente mais tarde.';
