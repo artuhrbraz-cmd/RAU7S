@@ -88,8 +88,6 @@ loadPayment();
  if(!audio||!button||!label)return;
  const POSITION_KEY='rau7s_music_position';
  const VOLUME_KEY='rau7s_music_volume';
- const TARGET_VOLUME=0.18;
- let ramp=null;
  const readSavedVolume=()=>{
    try{
      const value=Number(sessionStorage.getItem(VOLUME_KEY));
@@ -99,7 +97,7 @@ loadPayment();
  const alreadyPlaying=!audio.paused&&!audio.ended;
  const savedVolume=readSavedVolume();
  // Never reset the volume of an audio element that is already playing.
- if(!alreadyPlaying)audio.volume=savedVolume===null?0:savedVolume;
+ if(!alreadyPlaying)audio.volume=savedVolume===null?0.18:savedVolume;
  audio.loop=true;
  const saveVolume=()=>{
    try{sessionStorage.setItem(VOLUME_KEY,String(audio.volume))}catch(e){}
@@ -108,24 +106,6 @@ loadPayment();
    button.classList.toggle('playing',playing);
    label.textContent=playing?'PAUSAR MÚSICA':'ATIVAR MÚSICA';
    button.setAttribute('aria-label',playing?'Pausar música de fundo':'Ativar música de fundo');
- };
- const rampVolume=()=>{
-   if(ramp)clearInterval(ramp);
-   const from=audio.volume;
-   if(from>=TARGET_VOLUME-0.001){audio.volume=TARGET_VOLUME;saveVolume();return}
-   const duration=2400,steps=30,interval=duration/steps;
-   let step=0;
-   ramp=setInterval(()=>{
-     step++;
-     const progress=Math.min(1,step/steps);
-     const eased=1-Math.pow(1-progress,3);
-     audio.volume=from+(TARGET_VOLUME-from)*eased;
-     saveVolume();
-     if(step>=steps){
-       clearInterval(ramp);ramp=null;
-       audio.volume=TARGET_VOLUME;saveVolume();
-     }
-   },interval);
  };
  const start=async()=>{
    try{
@@ -147,7 +127,6 @@ loadPayment();
        }
      }
      if(audio.paused)await audio.play();
-     if(audio.volume<TARGET_VOLUME-0.001)rampVolume();
      setUI(true);
    }catch(error){
      setUI(false);
@@ -171,7 +150,6 @@ loadPayment();
  button.addEventListener('click',async()=>{
    if(!audio.paused){
      audio.pause();
-     if(ramp){clearInterval(ramp);ramp=null}
      saveVolume();
      return;
    }
