@@ -58,6 +58,7 @@ async function loadPayment(){
   if(error||!data)throw error||new Error('Configurações indisponíveis');
   $('price').textContent=(data.price_cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
   $('payment-loading').classList.add('hidden');
+  window.rau7sPixReady=Boolean(data.pix_code);
   if(data.pix_code){
    $('pix-code').textContent=data.pix_code;
    $('payment-details').classList.remove('hidden');
@@ -78,8 +79,9 @@ $('order-form').addEventListener('submit',async event=>{
  event.preventDefault();
  const button=$('register-order');const status=$('order-status');
  const customerName=$('customer-name').value.trim();const customerEmail=$('customer-email').value.trim();
- if(!customerName||!customerEmail){status.textContent='Preencha seu nome e e-mail.';status.classList.remove('hidden');return}
- if((product||'Guia completo RAU7S').length>120){status.textContent='Nome do material inválido. Volte à loja e escolha novamente.';status.classList.remove('hidden');return}
+ if(!window.rau7sPixReady){status.textContent='O Pix ainda não foi configurado. O pedido não pode ser registrado agora.';status.className='status';return}
+ if(!customerName||!customerEmail){status.textContent='Preencha seu nome e e-mail.';status.className='status';return}
+ if((product||'Guia completo RAU7S').length>120){status.textContent='Nome do material inválido. Volte à loja e escolha novamente.';status.className='status';return}
  button.disabled=true;button.textContent='REGISTRANDO...';
  try{
   const {error}=await client.from('rau7s_orders').insert({customer_name:customerName,customer_email:customerEmail,product_name:product||'Guia completo RAU7S',amount_cents:2000,status:'pending'});
