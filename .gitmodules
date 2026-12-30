@@ -1,0 +1,39 @@
+[submodule "JoltPhysics"]
+	path = JoltPhysics
+	url = https://github.com/jrouwe/JoltPhysics
+
+[submodule "Terrain3D"]
+	path = Terrain3D
+	url = https://github.com/TokisanGames/Terrain3D
+
+[submodule "Effekseer"]
+	path = Effekseer
+	url = https://github.com/effekseer/Effekseer
+
+[submodule "godot_voxel"]
+	path = godot_voxel
+	url = https://github.com/Zylann/godot_voxel
+
+[submodule "recastnavigation"]
+	path = recastnavigation
+	url = https://github.com/recastnavigation/recastnavigation
+
+[submodule "material-maker"]
+	path = material-maker
+	url = https://github.com/RodZill4/material-maker
+
+[submodule "ozz-animation"]
+	path = ozz-animation
+	url = https://github.com/guillaumeblanc/ozz-animation
+
+[submodule "meshoptimizer"]
+	path = meshoptimizer
+	url = https://github.com/zeux/meshoptimizer
+
+[submodule "FastNoiseLite"]
+	path = FastNoiseLite
+	url = https://github.com/Auburn/FastNoiseLite
+
+[submodule "bgfx"]
+	path = bgfx
+	url = https://github.com/bkaradzic/bgfx
